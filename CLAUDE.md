@@ -9,13 +9,17 @@ For coding conventions, see Skill(fuz-stack).
 ## Gro commands
 
 ```bash
-gro check     # typecheck, test, format check (run before committing)
+gro check     # typecheck, test, gen --check, format check (run before committing)
 gro typecheck # typecheck only (faster iteration)
 gro test      # run tests with vitest
 gro build     # build for production (static adapter)
 gro deploy    # build, commit, and push to deploy branch
 gro sync      # regenerate files and run svelte-kit sync
 ```
+
+`gro check`, `gro sync`, and `gro gen` run on the Node gro here (`npm run check`,
+`node_modules/.bin/gro gen`): on gro, `benchmarks_formatters.gen.json.ts` fails
+to load (`node:fs/promises`).
 
 ## Key dependencies
 
@@ -114,7 +118,7 @@ npm run update-benchmarks
 # CLI harness: in ~/dev/oxc-bench-formatter (rewrites its README and results.json,
 # timing the npm-installed @fuzdev/tsv its lockfile pins), then here
 pnpm run update-readme
-gro gen
+node_modules/.bin/gro gen
 ```
 
 `update-benchmarks` is three `cp`s hardcoded to `../tsv` — if the reports were
