@@ -17,10 +17,6 @@ gro deploy    # build, commit, and push to deploy branch
 gro sync      # regenerate files and run svelte-kit sync
 ```
 
-`gro check`, `gro sync`, and `gro gen` run on the Node gro here (`npm run check`,
-`node_modules/.bin/gro gen`): on gro, `benchmarks_formatters.gen.json.ts` fails
-to load (`node:fs/promises`).
-
 ## Key dependencies
 
 - Svelte 5 - component framework with runes
@@ -72,7 +68,7 @@ src/
 │       ├── introduction/     # Introduction page (install + usage; code samples in introduction_examples.ts)
 │       ├── playground/       # Interactive playground (Playground.svelte + playground_example.ts; lazy @fuzdev/tsv-wasm)
 │       ├── conformance/      # Parse-conformance page: its report (conformance.json + conformance.ts), conformance_data.ts, ConformanceTable.svelte; builds on the benchmarks modules
-│       └── benchmarks/       # Benchmarks page: the three JSON reports, the benchmark_*.ts / benchmarks_*.ts modules, the .gen.json.ts for the CLI harness, and the Benchmarks*.svelte visualizations (see Benchmarks below)
+│       └── benchmarks/       # Benchmarks page: its JSON reports, the benchmark_*.ts / benchmarks_*.ts modules, the .gen.json.ts for the CLI harness, and the Benchmarks*.svelte visualizations (see Benchmarks below)
 └── test/
     ├── benchmark_data.test.ts       # unit tests for the per-runtime derivations (groups, stability, corpus, sweeps)
     ├── benchmark_data.shape.test.ts # shape gates over the committed per-runtime report
@@ -96,17 +92,19 @@ src/
 
 ## Benchmarks
 
-Four JSON reports, three copied verbatim from `tsv` and one generated from the
-sibling CLI harness. Three live in `src/routes/docs/benchmarks/`; the conformance
-report lives with its page in `src/routes/docs/conformance/`, which shares the
-per-runtime report types and the display helpers.
+Four JSON reports the pages read, three copied verbatim from `tsv` and one
+generated from a verbatim copy of the sibling CLI harness's report. All but the
+conformance report live in `src/routes/docs/benchmarks/`; it lives with its page
+in `src/routes/docs/conformance/`, which shares the per-runtime report types and
+the display helpers.
 
 | committed file | source |
 | --- | --- |
 | `benchmarks.json` | tsv's `benches/js/results/report.node.json` (per-runtime Node report) |
 | `benchmarks_cross_runtime.json` | tsv's composed `report.json` |
 | `../conformance/conformance.json` | tsv's `report.conformance.node.json` (parse coverage) |
-| `benchmarks_formatters.json` | `gro gen`, from ../oxc-bench-formatter's `results.json` |
+| `formatter_results.json` | ../oxc-bench-formatter's `results.json` (CLI harness) |
+| `benchmarks_formatters.json` | `gro gen`, from `formatter_results.json` |
 
 ### Refreshing
 
@@ -118,23 +116,24 @@ npm run update-benchmarks
 # CLI harness: in ~/dev/oxc-bench-formatter (rewrites its README and results.json,
 # timing the npm-installed @fuzdev/tsv its lockfile pins), then here
 pnpm run update-readme
-node_modules/.bin/gro gen
+npm run update-benchmarks
+gro gen
 ```
 
-`update-benchmarks` is three `cp`s hardcoded to `../tsv` — if the reports were
-generated in a different worktree, copy them into `~/dev/tsv` (or copy manually)
-first. tsv writes them tab-indented and Gro's formatter leaves JSON untouched, so
-the copies stay byte-identical and the `*.shape.test.ts` files gate their shape.
+`update-benchmarks` copies all four source reports, hardcoded to `../tsv` and
+`../oxc-bench-formatter` — if the reports were generated in a different worktree,
+copy them into those checkouts (or copy manually) first. Gro's formatter leaves
+JSON untouched, so the copies stay byte-identical, and the `*.shape.test.ts` files
+gate the tsv reports' shape.
 Those tests pin each report's `version` exactly, so the types in
 `benchmark_data.ts` and `benchmark_cross_runtime.ts` describe the current report
 only — re-pin and update the types together on a bump.
 
-`benchmarks_formatters.gen.json.ts` validates the harness's `results.json`
-against `formatter_benchmark_data.ts`'s fuz_schema schemas and keeps only the scenarios
-tsv participates in (it has no JSX/TSX parser). A **missing** sibling checkout is
-the one tolerated case — generation is skipped and the committed JSON stands, so
-`gro gen --check` passes on CI, which never checks out the harness. A report
-that **is** present but doesn't validate fails the task loudly, naming its path.
+`benchmarks_formatters.gen.json.ts` validates `formatter_results.json` against
+`formatter_benchmark_data.ts`'s fuz_schema schemas and keeps only the scenarios
+tsv participates in (it has no JSX/TSX parser). It reads only the in-project copy,
+so gen needs no read grant outside the project; a report that doesn't validate
+fails the task, naming its path.
 A drift that still validates but renames a scenario is caught on the site side:
 every key in `benchmarks_cli.ts`'s `SCENARIO_COPY` must resolve to generated
 data, and a test asserts it.

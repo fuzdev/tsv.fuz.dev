@@ -17,7 +17,7 @@
 // The numbers come from `benchmarks_formatters.json`, generated from that
 // harness's `results.json` by `benchmarks_formatters.gen.json.ts`; only the prose below
 // is authored here. To refresh: run `pnpm run update-readme` in the harness, then
-// `gro gen` here.
+// `npm run update-benchmarks` and `gro gen` here.
 
 import { plural } from '@fuzdev/fuz_util/string.ts';
 

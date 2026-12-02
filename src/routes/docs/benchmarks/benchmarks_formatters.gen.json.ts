@@ -1,39 +1,23 @@
 import type { Gen } from '@fuzdev/gro/gen.ts';
-import { readFile } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { fs } from '@fuzdev/gro/fs.ts';
 
 import { parse_formatter_benchmarks } from './formatter_benchmark_data.ts';
 
-// The formatter comparison harness lives in a sibling checkout and publishes its
-// numbers as `results.json` — see `formatter_benchmark_data.ts`. Resolved from this
-// module rather than the cwd: a missing report is a benign skip, so resolving
-// against the cwd would turn a `gro gen` run from a subdirectory into a silent
-// no-op that `gro gen --check` still passes.
-const RESULTS_PATH = fileURLToPath(
-	new URL('../../../../../oxc-bench-formatter/results.json', import.meta.url)
-);
+// The formatter comparison harness publishes its numbers as `results.json` (see
+// `formatter_benchmark_data.ts`); `npm run update-benchmarks` copies it here, so gen
+// reads nothing outside the project.
+const RESULTS_PATH = 'src/routes/docs/benchmarks/formatter_results.json';
 
 /**
- * Generate `benchmarks_formatters.json` from the sibling formatter-benchmark
- * harness's `results.json`.
+ * Generate `benchmarks_formatters.json` from the committed copy of the
+ * formatter-benchmark harness's `results.json`.
  *
- * A MISSING report is the one tolerated case — the sibling checkout is optional,
- * so generation is skipped, the committed JSON stands, and `gro gen --check`
- * passes on a machine (or CI) that has only this repo. A report that IS present
- * but doesn't validate fails the task instead: the alternative is quietly
+ * A report that doesn't validate fails the task rather than quietly
  * publishing stale or scenario-stripped numbers.
  */
 export const gen: Gen = {
 	generate: async ({ log }) => {
-		let results;
-		try {
-			results = await readFile(RESULTS_PATH, 'utf8');
-		} catch (error) {
-			// only "it isn't there" is benign; an unreadable file is a real problem
-			if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
-			log.info(`skipping formatter benchmarks, no report at ${RESULTS_PATH}`);
-			return null;
-		}
+		const results = await fs.project.read_text(RESULTS_PATH);
 
 		let benchmarks;
 		try {
@@ -47,6 +31,5 @@ export const gen: Gen = {
 		// the output is committed exactly as returned, tab-indented like the copied reports
 		return JSON.stringify(benchmarks, null, '\t') + '\n';
 	},
-	// outside the root and `watch.dir`, so `gro dev` doesn't rerun on a change to it
 	inputs: { files: [RESULTS_PATH] }
 };
