@@ -95,7 +95,7 @@
 						<em>right</em> AST; tsv's output is verified separately against the parsers it's a
 						drop-in for (Svelte's parser, its <code>parseCss</code>, and acorn-typescript) at corpus
 						scale in
-						<a href="https://github.com/fuzdev/tsv/blob/main/docs/conformance_svelte.md">
+						<a href="https://github.com/fuzdev/tsv/blob/main/docs/gate_counts.md">
 							its repo's conformance gates
 						</a>, and what it rejects among the TypeScript compiler's cases is catalogued in
 						<a href="https://github.com/fuzdev/tsv/blob/main/docs/conformance_tsc.md">
@@ -185,7 +185,9 @@
 				<li>
 					test262 is its expected-valid tests outside <code>test/staging/</code>, minus the
 					sloppy-mode tests under <code>test/annexB/</code>: Annex B is the web-browser layer,
-					optional outside browsers, and tsv doesn't implement it. Over half the set is
+					optional outside browsers, and tsv doesn't implement it. The other tests tsv's runner
+					skips as out of scope go too, and the other parsers mostly accept them, so this source
+					favors tsv: read a rival's number there as its rate on tsv's slice. Over half the set is
 					runtime-library tests (<code>built-ins</code>, <code>intl402</code>) with ordinary syntax.
 				</li>
 				<li>

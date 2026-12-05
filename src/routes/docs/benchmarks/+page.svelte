@@ -229,7 +229,7 @@
 			<p>
 				tsv is a Rust toolchain for parsing and formatting TypeScript/JS, CSS, and Svelte
 				(<a href="https://github.com/fuzdev/tsv">source code</a>). Its formatter closely follows
-				<a href="https://prettier.io/">Prettier</a> and borrows its architectural patterns,
+				<a href="https://prettier.io/">Prettier</a> and borrows its architectural patterns — with
 				gratitude and credit to the
 				<a href="https://github.com/prettier/prettier/graphs/contributors">
 					Prettier contributors
@@ -436,7 +436,8 @@
 				<li>
 					<code>internal</code> builds tsv's AST in Rust and stops: no serialization, nothing
 					materialized in JS. These entries show raw engine speed. Their gap to the default entries
-					is what writing and decoding the tape costs tsv, not a cross-tool comparison.
+					is what writing and decoding the tape costs tsv, not a cross-tool comparison. The charts
+					show the wasm one; the native one runs under Deno only (see Cross-runtime).
 				</li>
 			</ul>
 			<p>
@@ -505,8 +506,8 @@
 				<p>
 					A delta on an <code>internal</code> row is the binding boundary and, for wasm, each
 					engine's wasm compiler. The rows that build a tree add each engine's run of tsv's tape
-					decoder, which is plain JS: Bun trails Node slightly on them because V8 runs the decoder a
-					little faster.
+					decoder, which is plain JS: Bun trails Node on them, most on <code>+locations</code>,
+					because V8 runs the decoder faster.
 				</p>
 			</aside>
 			<BenchmarksCrossRuntime report={benchmarks_cross_runtime_json} />
@@ -541,8 +542,8 @@
 			<p>
 				Each row is timed in {format_count_maybe(sweeps.passes)} passes, each running until it has a
 				few seconds of sweeps and at least {format_count_maybe(sweeps.floor)} of them. Rows that run
-				fewer than twice that floor, Prettier in every format group, rest on a few dozen timings, so
-				the check for unstable rows proves less for them.
+				fewer than twice that floor, Prettier in every format group among them, rest on a few dozen
+				timings, so the check for unstable rows proves less for them.
 			</p>
 			<p>
 				Every pass of every row runs in a fresh process that loads that row's tool and nothing else,

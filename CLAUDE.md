@@ -28,7 +28,7 @@ gro sync      # regenerate files and run svelte-kit sync
 - Gro (`@fuzdev/gro`) - build system and task runner
 - tsv (via Gro) - code formatting
 - mdz (`@fuzdev/mdz`) - markdown preprocessor wired into the `sveltekit({...})` plugin options in `vite.config.ts`
-- `@fuzdev/tsv-wasm` - tsv's formatter, parser, and type stripper as wasm; powers the playground, loaded lazily in the browser
+- `@fuzdev/tsv-wasm` - tsv's formatter, parser, type stripper, and import lister as wasm; powers the playground, loaded lazily in the browser
 
 Note: `@fuzdev/tsv-wasm` is loaded only on `/docs/playground` via a browser-only dynamic `import()`, so the wasm (over a megabyte gzipped) never weighs down `/docs` or the prerendered pages.
 
@@ -110,7 +110,7 @@ the display helpers.
 
 ```bash
 # tsv reports: in ~/dev/tsv (runs deno/node/bun, builds artifacts), then here
-deno task bench
+npm run bench
 npm run update-benchmarks
 
 # CLI harness: in ~/dev/oxc-bench-formatter (rewrites its README and results.json,

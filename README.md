@@ -6,7 +6,7 @@
 
 [tsv.fuz.dev](https://tsv.fuz.dev/)
 
-This repo has only the website, the code is at [fuzdev/tsv](https://github.com/fuzdev/tsv).
+This repo has only the website; the code is at [fuzdev/tsv](https://github.com/fuzdev/tsv).
 
 ## Contributing
 

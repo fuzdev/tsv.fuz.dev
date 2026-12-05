@@ -288,6 +288,7 @@ export const VERSION_LABELS: Record<string, string> = {
 	// the wasm core is its own scoped package, not a hyphenated suffix
 	yuku_wasm: '@yuku-toolchain/wasm',
 	malva: 'dprint-plugin-malva',
+	markup: 'dprint-plugin-markup',
 	// the wasm engine's release line, not `@biomejs/js-api`'s separate one
 	biome: '@biomejs/wasm-bundler',
 	swc: '@swc/core',
