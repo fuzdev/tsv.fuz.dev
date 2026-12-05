@@ -56,22 +56,23 @@ if (parsed.ok) {
 	locator.loc_of(declaration); // {start: {line, column}, end: {line, column}}
 }`,w=e(`<!> <p>For format-on-save in VS Code and vsix-compatible editors, install the <a href="https://github.com/fuzdev/vscode-extension-tsv-format"><code>fuzdev.tsv-format</code> extension</a>. It runs tsv's wasm build, so it works in both desktop VS Code and the browser host:</p> <ul><li><a href="https://marketplace.visualstudio.com/items?itemName=fuzdev.tsv-format">VS Code Marketplace</a></li> <li><a href="https://open-vsx.org/extension/fuzdev/tsv-format">Open VSX</a></li></ul> <p>tsv is published to npm as <a href="https://www.npmjs.com/package/@fuzdev/tsv"><code>@fuzdev/tsv</code></a> with native
 				binaries:</p> <!> <p><code>tsv format</code> writes changed files in place; <code>--check</code> writes nothing
-				and only reports, and <code>--list</code> prints the files it would touch. Inside a git
-				repo, discovery honors <code>.gitignore</code>, <code>.formatignore</code>, and <code>.prettierignore</code>; outside one, only <code>.formatignore</code>. Files format in
+				and only reports, and <code>--list</code> prints the files in scope without formatting them.
+				Inside a git repo, discovery honors <code>.gitignore</code>, <code>.formatignore</code>, and <code>.prettierignore</code>; outside one, only <code>.formatignore</code>. Files format in
 				parallel (<code>--jobs N</code> sets the count). <code>--content</code> or <code>--stdin</code> with <code>--parser svelte|typescript|css</code> formats or parses a
-				string to stdout.</p> <p>Exit codes: <code>format</code> exits 0 when clean, 1 when <code>--check</code> finds a
+				string to stdout. <code>--source-type script|module</code> names the TypeScript parse goal
+				(for a string, and for <code>parse</code> paths); without it, <code>format</code> and <code>strip</code> parse as a module and retry as a script.</p> <p>Exit codes: <code>format</code> exits 0 when clean, 1 when <code>--check</code> finds a
 				change, and 2 on errors; <code>parse</code> exits 0 when parsed, 1 when the input doesn't
 				parse, and 2 on a usage or read error. See <a href="https://github.com/fuzdev/tsv/blob/main/docs/cli.md">docs/cli.md</a> for the full
 				CLI.</p> <p>The npm packages need Node.js 22+ or Bun. The native package covers Linux (x64 gnu and musl,
 				arm64 gnu), macOS (arm64 and x64), and Windows x64 - for other platforms use the wasm build
-				below.</p> <p>The same CLI binaries are also attached to each <a href="https://github.com/fuzdev/tsv/releases">GitHub Release</a> with a <code>SHA512SUMS</code> and a build provenance attestation, for use without npm.</p> <p>The CLI is also on crates.io as <a href="https://crates.io/crates/tsv_cli"><code>tsv_cli</code></a>: <code>cargo binstall tsv_cli</code> fetches the same prebuilt binary, and <code>cargo install --locked tsv_cli</code> builds it from source (without the release
-				profile or profile-guided optimization, so it runs slower). The libraries are crates too,
-				one per language: <a href="https://docs.rs/tsv_ts"><code>tsv_ts</code></a>, <a href="https://docs.rs/tsv_css"><code>tsv_css</code></a>, and <a href="https://docs.rs/tsv_svelte"><code>tsv_svelte</code></a>. Also published: <a href="https://docs.rs/tsv_ignore"><code>tsv_ignore</code></a>, the gitignore-faithful
+				below.</p> <p>The same CLI binaries are also attached to each <a href="https://github.com/fuzdev/tsv/releases">GitHub Release</a> with a <code>SHA512SUMS</code> and a build provenance attestation, for use without npm.</p> <p>The CLI is also on crates.io as <a href="https://crates.io/crates/tsv_cli"><code>tsv_cli</code></a>: <code>cargo binstall tsv_cli</code> fetches the same prebuilt binary (on the prebuilt
+				platforms; musl builds from source), and <code>cargo install --locked tsv_cli</code> builds
+				it from source (without the release profile or profile-guided optimization, so it runs
+				slower). The libraries are crates too, one per language: <a href="https://docs.rs/tsv_ts"><code>tsv_ts</code></a>, <a href="https://docs.rs/tsv_css"><code>tsv_css</code></a>, and <a href="https://docs.rs/tsv_svelte"><code>tsv_svelte</code></a>. Also published: <a href="https://docs.rs/tsv_ignore"><code>tsv_ignore</code></a>, the gitignore-faithful
 				matcher behind discovery, and <a href="https://docs.rs/tsv_html"><code>tsv_html</code></a>,
 				the WHATWG named character references; <code>tsv_lang</code> and <code>tsv_discover</code> are support crates. See the readme's <a href="https://github.com/fuzdev/tsv#rust">Rust section</a> for examples and how the npm
-				API maps to the crates.</p> <p>tsv also ships as wasm, which runs everywhere including browsers, and provides the same <code>tsv</code> command:</p> <!> <p>Both packages claim the <code>tsv</code> bin name. (TBD if the wasm package needs a
-				different name)</p> <p>For smaller builds, the formatter and parser also ship solo:</p> <!> <p>Optimally-sized builds for parsing and formatting individual languages may be added upon
-				request. (open an issue)</p> <p>See the <!> for size and performance details.</p>`,1),T=e(`<!> <p>All four packages share one API — the same function names, options, and errors, each solo
+				API maps to the crates.</p> <p>tsv also ships as wasm, which runs everywhere including browsers, and provides the same <code>tsv</code> command:</p> <!> <p>Both packages claim the <code>tsv</code> bin name, so install one or the other, not both.</p> <p>For smaller builds, the formatter and parser also ship solo:</p> <!> <p>Optimally-sized builds for parsing and formatting individual languages may be added on
+				request; open an issue.</p> <p>See the <!> for size and performance details.</p>`,1),T=e(`<!> <p>All four packages share one API — the same function names, options, and errors, each solo
 				package carrying its part — so <code>@fuzdev/tsv</code> and <code>@fuzdev/tsv-wasm</code> are drop-in swaps for each other. Both export the formatter, the type stripper, and the
 				import lister from the package root, and the parser — its functions and AST types — from the <code>/parse</code> subpath, so a process that only formats never loads it:</p> <!> <p>The formatter alone:</p> <!> <p>The parser alone, from the parse-only package's root (it also answers to <code>/parse</code>, so the import swaps packages by name alone):</p> <!> <p><code>format_typescript</code>, <code>format_css</code>, <code>parse_typescript</code>, and <code>parse_css</code> work the same way. Every export returns a result object rather than
 				throwing for what it finds in the source: <!> from the formatters and <!> from the parsers, whose ASTs are plain
@@ -138,8 +139,9 @@ if (parsed.ok) {
 				TypeScript)</li> <li>speed</li> <li>binary size and memory usage</li> <li>extensibility, modularity, reusability</li></ol> <p>Staying simple is an overarching goal. Feedback is welcome to help navigate these tradeoffs.</p> <p>See the <!> for measurements. Compared to Oxfmt and Biome, tsv
 			formats faster with smaller artifacts and less memory, but lacks their features,
 			extensibility, and broad language support. Parsing into JS, tsv's native addon is ahead of
-			Oxc's raw transfer but behind Yuku, whose WASM build is also ahead of tsv's. One reason for
-			tsv to exist is to help find the performance left on the table in the Web's implementations.</p> <p>tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still
+			Oxc's raw transfer but behind Yuku, whose WASM build is also ahead of tsv's under Node and
+			Bun. One reason for tsv to exist is to help find the performance left on the table in the
+			Web's implementations.</p> <p>tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still
 			change. The parsers have good <!> on valid code, but negative
 			cases (rejecting invalid code) are unfinished. Reports and opinions are appreciated. See the <a href="https://github.com/fuzdev/tsv/issues">issues</a> and <a href="https://github.com/fuzdev/tsv/discussions">discussions</a>.</p> <p>AI disclosure: this codebase is LLM-generated using Claude Code. It's a high-effort project
 			that prioritizes quality.</p> <p>These docs are a work in progress. There are more design details in the <a href="https://github.com/fuzdev/tsv#design">readme</a>.</p> <!> <!> <!> <!> <!> <!></section>`);function j(e,j){r(j,!0);let M=m(`introduction`);u(e,{get tome(){return M},children:(e,r)=>{var a=A(),u=s(a);h(u,{get data(){return g},size:`var(--icon_size_xl2)`,class:`float:right ml_lg mb_lg`});var m=i(u,16),j=i(s(m));l(j,{slug:`benchmarks`}),c(),n(m);var M=i(m,2),N=i(s(M));l(N,{slug:`conformance`}),c(5),n(M);var P=i(M,6);f(P,{children:(e,r)=>{var a=w(),u=o(a);p(u,{text:`Install`});var f=i(u,8);d(f,{lang:`sh`,content:`npm i -D @fuzdev/tsv

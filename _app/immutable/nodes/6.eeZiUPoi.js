@@ -1,0 +1,1 @@
+export{t as component}from"../chunks/CfC4-VdI.js";
