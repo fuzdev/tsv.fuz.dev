@@ -1,7 +1,6 @@
 import { assert, describe, test } from 'vitest';
 
 import {
-	benchmark_time_share_beyond,
 	derive_benchmark_groups,
 	derive_corpus_counts,
 	derive_corpus_source_table,
@@ -459,27 +458,6 @@ describe('derive_sweep_stats', () => {
 			sample_size_max: undefined,
 			drift_max: undefined
 		});
-	});
-});
-
-describe('benchmark_time_share_beyond', () => {
-	const baseline: BenchmarkBaseline = create_baseline({
-		entries: [
-			entry({ name: 'tsv', group: 'parse/css', mean_ns: 100 }),
-			entry({ name: 'tsv-internal', group: 'parse/css', mean_ns: 20 })
-		]
-	});
-
-	test('is what the whole row spends beyond the part', () => {
-		assert.closeTo(
-			benchmark_time_share_beyond(baseline, 'parse/css', 'tsv', 'tsv-internal')!,
-			0.8,
-			1e-9
-		);
-	});
-
-	test('a missing row has no share', () => {
-		assert.isUndefined(benchmark_time_share_beyond(baseline, 'parse/css', 'tsv', 'nope'));
 	});
 });
 

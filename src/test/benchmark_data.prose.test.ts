@@ -21,10 +21,7 @@ import {
 	CLI_TSV_NPM_LABEL,
 	CLI_TSV_WASM_LABEL
 } from '#routes/docs/benchmarks/benchmarks_cli.ts';
-import {
-	derive_runtime_leads,
-	derive_unstable_cells
-} from '#routes/docs/benchmarks/benchmark_cross_runtime.ts';
+import { derive_unstable_cells } from '#routes/docs/benchmarks/benchmark_cross_runtime.ts';
 import {
 	INSTABILITY_NOTED,
 	IN_PROCESS_PAIRS as IN_PROCESS_PAIRS_BY_KEY,
@@ -162,15 +159,6 @@ describe('prose ratios resolve', () => {
 		assert.closeTo(ratio, 1, 0.1, 'oxfmt and prettier should be within 10% on format/svelte');
 	});
 
-	test('the CSS parse note reads the internal rows it points at', () => {
-		// "the JSON hand-off is ~N% of tsv's time (the gap between its default and internal entries)",
-		// offered as why the JS parsers finish ahead — the wire must cost more than the
-		// engine, or the explanation is wrong
-		const wire_share = benchmark_speedup(benchmarks_json, 'parse/css', 'tsv', 'tsv-internal');
-		assert.isDefined(wire_share);
-		assert.isAbove(wire_share, 2, 'tsv should cost at least twice tsv-internal on CSS');
-	});
-
 	test('every in-process pair over an unstable row clears its noise and is noted', () => {
 		// A headline ratio divides two means, and an unstable row's mean may sit between
 		// two levels (see `is_entry_unstable`). The copy may still quote it when the
@@ -242,29 +230,26 @@ describe('prose ratios resolve', () => {
 		}
 	});
 
-	test('the runtimes where tsv overtakes `parseCss` are read against the Node report the CSS claims quote', () => {
-		// the TLDR and the parse note say "under Node" and quote the per-runtime report,
-		// then name the runtimes `derive_runtime_leads` finds against the combined
-		// report's node column — so that column must be the same measurement
+	test('tsv leads `parseCss` and PostCSS under every runtime, as the CSS bullet says', () => {
+		// the TLDR quotes the Node report's ratios, then claims the lead holds "under every
+		// runtime timed here" — so the combined report's node column must be that
+		// measurement, and every runtime's column must run the same way
 		assert.strictEqual(benchmarks_json.runtime, 'node');
-		for (const name of ['svelte/compiler', 'tsv']) {
-			const own = benchmarks_json.entries.find((e) => e.group === 'parse/css' && e.name === name);
-			const combined = benchmarks_cross_runtime_json.rows.find(
-				(r) => r.group === 'parse/css' && r.name === name
-			);
-			assert.isDefined(own?.mean_ns, name);
-			assert.strictEqual(combined?.mean_ns.node, own.mean_ns, name);
-		}
-		const leads = derive_runtime_leads(
-			benchmarks_cross_runtime_json,
-			'parse/css',
-			'svelte/compiler',
-			'tsv'
-		);
-		for (const lead of leads) {
-			assert.notStrictEqual(lead.runtime, 'node');
-			// "with parseCss ~Nx slower there than under Node"
-			assert_reads_faster(lead.slower_vs_base, `${lead.runtime}: parseCss vs node`);
+		const find = (name: string) =>
+			benchmarks_cross_runtime_json.rows.find((r) => r.group === 'parse/css' && r.name === name);
+		const tsv = find('tsv');
+		assert(tsv, 'parse/css tsv');
+		for (const slower of ['svelte/compiler', 'postcss']) {
+			const own = benchmarks_json.entries.find((e) => e.group === 'parse/css' && e.name === slower);
+			const row = find(slower);
+			assert(row && own, slower);
+			assert.strictEqual(row.mean_ns.node, own.mean_ns, slower);
+			for (const runtime of benchmarks_cross_runtime_json.runtimes) {
+				const slower_ns = row.mean_ns[runtime];
+				const tsv_ns = tsv.mean_ns[runtime];
+				assert(slower_ns && tsv_ns, `${runtime}: ${slower}`);
+				assert_reads_faster(slower_ns / tsv_ns, `${runtime}: ${slower} vs tsv`);
+			}
 		}
 	});
 

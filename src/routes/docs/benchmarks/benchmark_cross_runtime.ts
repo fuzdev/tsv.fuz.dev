@@ -205,47 +205,6 @@ export const order_cross_runtime_runtimes = (
 	runtimes: Array<BenchmarkRuntime>
 ): Array<BenchmarkRuntime> => CROSS_RUNTIME_DISPLAY_ORDER.filter((r) => runtimes.includes(r));
 
-/** A runtime where one row of a group leads another — see `derive_runtime_leads`. */
-export interface RuntimeLead {
-	runtime: BenchmarkRuntime;
-	/** How many times faster `faster` is than `slower` under this runtime. */
-	ratio: number;
-	/** How many times slower `slower` runs here than under the base runtime. */
-	slower_vs_base: number;
-}
-
-/**
- * The runtimes, other than `base`, where `faster` leads `slower` within one group,
- * in the site's display order — what lets a claim made from the base runtime's
- * report say where it flips. Empty when either row lacks a time under a runtime.
- */
-export const derive_runtime_leads = (
-	report: CrossRuntimeReport,
-	group: string,
-	slower: string,
-	faster: string,
-	base: BenchmarkRuntime = 'node'
-): Array<RuntimeLead> => {
-	const find = (name: string) => report.rows.find((r) => r.group === group && r.name === name);
-	const slower_row = find(slower);
-	const faster_row = find(faster);
-	if (!slower_row || !faster_row) return [];
-	const leads: Array<RuntimeLead> = [];
-	for (const runtime of order_cross_runtime_runtimes(report.runtimes)) {
-		if (runtime === base) continue;
-		const slower_ns = slower_row.mean_ns[runtime];
-		const faster_ns = faster_row.mean_ns[runtime];
-		const slower_base_ns = slower_row.mean_ns[base];
-		if (!slower_ns || !faster_ns || !slower_base_ns || slower_ns <= faster_ns) continue;
-		leads.push({
-			runtime,
-			ratio: slower_ns / faster_ns,
-			slower_vs_base: slower_ns / slower_base_ns
-		});
-	}
-	return leads;
-};
-
 /** One runtime's own version string (`node 24.14.1`), for the cross-runtime section. */
 export interface RuntimeVersion {
 	runtime: BenchmarkRuntime;
@@ -273,11 +232,26 @@ export const derive_runtime_versions = (report: CrossRuntimeReport): Array<Runti
 };
 
 /**
+ * Rows tsv's harness times under only some runtimes by design (its
+ * `RUNTIME_SCOPED_ROWS`, which the combined report doesn't carry): `tsv-internal`
+ * times the C FFI's bench-only `parse_internal_*`, and the N-API addon Node and
+ * Bun load is the shipped one, which has no such export.
+ */
+export const RUNTIME_SCOPED_ROWS: Readonly<Record<string, ReadonlyArray<BenchmarkRuntime>>> = {
+	'tsv-internal': ['deno']
+};
+
+/** Does tsv's harness time `name` under `runtime` at all? */
+export const row_runs_on = (name: string, runtime: BenchmarkRuntime): boolean =>
+	RUNTIME_SCOPED_ROWS[name]?.includes(runtime) ?? true;
+
+/**
  * Groups the combined report's rows by benchmark group, in the same display
  * order as `derive_benchmark_groups` (format before parse, then svelte /
  * typescript / css). The ratio base is the first runtime in display order
  * (node when present — the flagship N-API path), regardless of the report's
- * own deno-first storage order.
+ * own deno-first storage order. A row the base runtime never times
+ * (`RUNTIME_SCOPED_ROWS`) is left out: it has no anchor to read a delta from.
  */
 export const derive_cross_runtime_groups = (
 	report: CrossRuntimeReport
@@ -302,7 +276,8 @@ export const derive_cross_runtime_groups = (
 		};
 	};
 
-	return [...Map.groupBy(report.rows, (row) => row.group)]
+	const rows = report.rows.filter((row) => !base || row_runs_on(row.name, base));
+	return [...Map.groupBy(rows, (row) => row.group)]
 		.map(([group, rows]) => ({ group, ...parse_group_key(group), rows: rows.map(to_display_row) }))
 		.sort(compare_group_order);
 };

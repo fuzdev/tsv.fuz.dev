@@ -5,14 +5,15 @@ import { conformance_json } from '#routes/docs/conformance/conformance.ts';
 import { benchmarks_cross_runtime_json } from '#routes/docs/benchmarks/benchmarks_cross_runtime.ts';
 import {
 	derive_cross_runtime_groups,
-	is_impl_unavailable
+	is_impl_unavailable,
+	row_runs_on
 } from '#routes/docs/benchmarks/benchmark_cross_runtime.ts';
 
 // The combined report shape the committed copy is pinned to — tsv's composer's
 // `COMBINED_SCHEMA_VERSION`. Exact rather than a floor, so `npm run
 // update-benchmarks` pulling a newer shape fails here until
 // `benchmark_cross_runtime.ts` mirrors the new fields and this is re-pinned.
-const COMBINED_VERSION = 19;
+const COMBINED_VERSION = 21;
 
 // Shape gate for the committed cross-runtime `benchmarks_cross_runtime.json` (the
 // bench composer's combined `report.json`) — a different, slimmer shape than the
@@ -89,6 +90,17 @@ describe('benchmarks_cross_runtime.json shape', () => {
 		}
 	});
 
+	test('a runtime-scoped row is timed only under the runtimes it is scoped to', () => {
+		// `RUNTIME_SCOPED_ROWS` mirrors tsv's harness, which the report doesn't carry —
+		// a row timed outside its scope means the harness moved and the mirror is stale
+		for (const row of benchmarks_cross_runtime_json.rows) {
+			for (const runtime of benchmarks_cross_runtime_json.runtimes) {
+				if (row_runs_on(row.name, runtime)) continue;
+				assert.isUndefined(row.mean_ns[runtime], `${row.group}/${row.name} ${runtime}`);
+			}
+		}
+	});
+
 	test('the committed reports timed identical file sets across runtimes', () => {
 		// a mismatch means part of a published ratio is corpus composition, not
 		// runtime, and the site has no annotation for it — recompose from same-box,
@@ -99,6 +111,7 @@ describe('benchmarks_cross_runtime.json shape', () => {
 		for (const row of benchmarks_cross_runtime_json.rows) {
 			for (const runtime of benchmarks_cross_runtime_json.runtimes) {
 				if (is_impl_unavailable(benchmarks_cross_runtime_json, runtime, row.name)) continue;
+				if (!row_runs_on(row.name, runtime)) continue;
 				assert.isNumber(row.files_iterated[runtime], `${row.group}/${row.name} ${runtime}`);
 			}
 			assert.lengthOf(

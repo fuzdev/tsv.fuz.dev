@@ -69,9 +69,9 @@
 		<p>
 			See the <TomeLink slug="benchmarks" /> for measurements. Compared to Oxfmt and Biome, tsv
 			formats faster with smaller artifacts and less memory, but lacks their features,
-			extensibility, and broad language support. Parsing into JS is mixed, since Oxc's raw transfer
-			and Yuku hand over their trees faster than tsv's JSON. One reason for tsv to exist is to help
-			find the performance left on the table in the Web's implementations.
+			extensibility, and broad language support. Natively, tsv's parsers also hand their trees to JS
+			faster than Oxc's and Yuku's. One reason for tsv to exist is to help find the performance left
+			on the table in the Web's implementations.
 		</p>
 		<p>
 			tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still

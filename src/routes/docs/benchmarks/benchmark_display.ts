@@ -168,13 +168,6 @@ export const format_list_and = (items: Array<string>): string =>
 		: `${items.slice(0, -1).join(', ')}, and ${items[items.length - 1]}`;
 
 /**
- * A fraction as a whole-number percentage for prose (`38%`), always paired with
- * a `~` in the copy; `—` for a missing one, as `format_ratio_approx`.
- */
-export const format_share_approx = (fraction: number | undefined): string =>
-	fraction === undefined ? '—' : `${Math.round(fraction * 100)}%`;
-
-/**
  * A fraction as a whole-number percentage rounded up (`3%` for 2.1%), for prose
  * that quotes it as an upper bound ("no more than N"), which rounding to nearest
  * could put below the value it bounds; `—` for a missing one. Rounded to a
@@ -244,7 +237,6 @@ const LABEL_OVERRIDES: Record<string, string> = {
 	tsv: 'tsv (node napi)',
 	// the span-only wire plus `loc` rebuilt in JS — what `{locations: true}` returns
 	'tsv+locations': 'tsv+locations (node napi)',
-	'tsv-internal': 'tsv internal (node napi)',
 	'oxc-parser': 'oxc-parser (node napi)',
 	// the same napi parse over oxc's raw transfer (a shared buffer, no JSON string)
 	'oxc-parser-raw': 'oxc-parser raw (node napi)',

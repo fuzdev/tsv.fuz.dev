@@ -91,9 +91,10 @@
 				it faces them. <code>{CLI_TSV_NPM_LABEL}</code> is the like-for-like row: the Node bin of
 				<a href="https://www.npmjs.com/package/@fuzdev/tsv"><code>@fuzdev/tsv</code></a>, which is
 				what <code>npx tsv</code> runs once it's installed. That bin is a small Node script, the
-				dispatcher, which launches the native binary, as Biome's and rsvelte-fmt's bins do. The
-				plain <code>tsv</code> row runs the same binary directly from the platform package, skipping
-				Node: the bare binary.
+				dispatcher, which hands its process over to the native binary; Biome's and rsvelte-fmt's
+				bins also start Node and then run a native binary, as a child process. The plain
+				<code>tsv</code> row runs the same binary directly from the platform package, skipping Node:
+				the bare binary.
 			</li>
 			{#if bun_readings.length}
 				<li>
@@ -131,8 +132,9 @@
 			<li>
 				Peak memory is peak RSS, measured in a separate pass without warmups, with as many runs as
 				the timed one. It is the largest single process in each command's tree, not the sum, so the
-				rows that launch a native binary from Node (Biome, rsvelte-fmt, and tsv through its
-				dispatcher) are understated.
+				rows that run a native binary as a child of Node (Biome, rsvelte-fmt) are understated. tsv's
+				dispatcher replaces its own process with the binary instead, so its row is whichever of the
+				two peaked higher, in practice Node's.
 			</li>
 			<li>
 				As in the in-process charts, every formatter is pinned to tsv's fixed style in its own

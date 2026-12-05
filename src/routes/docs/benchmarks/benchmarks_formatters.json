@@ -1,6 +1,6 @@
 {
-	"timestamp": "2026-11-07T07:39:29.710Z",
-	"git_commit": "bbac542",
+	"timestamp": "2026-12-05T04:24:30.538Z",
+	"git_commit": "fb40fcd",
 	"git_dirty": false,
 	"machine": {
 		"cpu_model": "AMD Ryzen 5 PRO 7530U with Radeon Graphics",
@@ -9,20 +9,20 @@
 		"arch": "x86_64"
 	},
 	"node_startup": {
-		"mean_ms": 18.757,
-		"stddev_ms": 0.744,
+		"mean_ms": 18.901,
+		"stddev_ms": 0.659,
 		"runs": 20
 	},
 	"versions": {
 		"prettier": "3.9.10",
 		"@prettier/plugin-oxc": "0.2.3",
-		"biome": "2.6.4",
-		"oxfmt": "0.75.0",
-		"rsvelte-fmt": "0.7.25",
-		"tsv": "0.8.1",
-		"tsv-wasm": "0.8.1",
-		"node": "24.14.1",
-		"bun": "1.4.4"
+		"biome": "2.6.10",
+		"oxfmt": "0.81.0",
+		"rsvelte-fmt": "0.7.27",
+		"tsv": "0.9.0",
+		"tsv-wasm": "0.9.0",
+		"node": "26.13.0",
+		"bun": "1.4.5"
 	},
 	"tsv_binary": {
 		"source": "package",
@@ -85,155 +85,155 @@
 			"timings": [
 				{
 					"name": "prettier",
-					"mean_ms": 1595.785,
-					"stddev_ms": 22.966,
-					"user_ms": 1539.513,
-					"system_ms": 865.24,
-					"min_ms": 1558.082,
-					"max_ms": 1636.628
+					"mean_ms": 994.75,
+					"stddev_ms": 6.946,
+					"user_ms": 1602.103,
+					"system_ms": 160.516,
+					"min_ms": 979.221,
+					"max_ms": 1005.176
 				},
 				{
 					"name": "prettier+oxc-parser",
-					"mean_ms": 962.974,
-					"stddev_ms": 14.128,
-					"user_ms": 884.377,
-					"system_ms": 437.661,
-					"min_ms": 933.8,
-					"max_ms": 987.144
+					"mean_ms": 677.358,
+					"stddev_ms": 7.681,
+					"user_ms": 908.084,
+					"system_ms": 128.572,
+					"min_ms": 666.284,
+					"max_ms": 700.892
 				},
 				{
 					"name": "biome",
-					"mean_ms": 91.509,
-					"stddev_ms": 1.469,
-					"user_ms": 62.982,
-					"system_ms": 36.366,
-					"min_ms": 89.454,
-					"max_ms": 95.576
+					"mean_ms": 84.527,
+					"stddev_ms": 1.449,
+					"user_ms": 57.309,
+					"system_ms": 35.163,
+					"min_ms": 82.688,
+					"max_ms": 88.304
 				},
 				{
 					"name": "oxfmt",
-					"mean_ms": 57.258,
-					"stddev_ms": 1.776,
-					"user_ms": 46.942,
-					"system_ms": 44.527,
-					"min_ms": 55.284,
-					"max_ms": 62.498
+					"mean_ms": 58.346,
+					"stddev_ms": 1.168,
+					"user_ms": 37.999,
+					"system_ms": 49.982,
+					"min_ms": 55.133,
+					"max_ms": 59.832
 				},
 				{
 					"name": "bun-fmt",
-					"mean_ms": 14.867,
-					"stddev_ms": 0.28,
-					"user_ms": 7.488,
-					"system_ms": 7.534,
-					"min_ms": 14.332,
-					"max_ms": 15.535
+					"mean_ms": 15.346,
+					"stddev_ms": 0.378,
+					"user_ms": 6.888,
+					"system_ms": 8.356,
+					"min_ms": 14.838,
+					"max_ms": 16.543
 				},
 				{
 					"name": "tsv-npm",
-					"mean_ms": 45.117,
-					"stddev_ms": 0.967,
-					"user_ms": 30.4,
-					"system_ms": 17.345,
-					"min_ms": 43.439,
-					"max_ms": 46.603
+					"mean_ms": 37.774,
+					"stddev_ms": 0.78,
+					"user_ms": 23.695,
+					"system_ms": 15.99,
+					"min_ms": 36.52,
+					"max_ms": 39.015
 				},
 				{
 					"name": "tsv",
-					"mean_ms": 15.033,
-					"stddev_ms": 0.579,
-					"user_ms": 8.665,
-					"system_ms": 6.316,
-					"min_ms": 13.76,
-					"max_ms": 16.28
+					"mean_ms": 13.645,
+					"stddev_ms": 0.305,
+					"user_ms": 8.103,
+					"system_ms": 5.481,
+					"min_ms": 13.182,
+					"max_ms": 14.445
 				}
 			],
-			"fastest": "bun-fmt",
+			"fastest": "tsv",
 			"speedups": [
 				{
-					"name": "tsv",
-					"ratio": 1.0112,
-					"ratio_stddev": 0.0434
+					"name": "bun-fmt",
+					"ratio": 1.1247,
+					"ratio_stddev": 0.0374
 				},
 				{
 					"name": "tsv-npm",
-					"ratio": 3.0347,
-					"ratio_stddev": 0.0866
+					"ratio": 2.7684,
+					"ratio_stddev": 0.0843
 				},
 				{
 					"name": "oxfmt",
-					"ratio": 3.8514,
-					"ratio_stddev": 0.1398
+					"ratio": 4.276,
+					"ratio_stddev": 0.1283
 				},
 				{
 					"name": "biome",
-					"ratio": 6.1553,
-					"ratio_stddev": 0.1523
+					"ratio": 6.1948,
+					"ratio_stddev": 0.1745
 				},
 				{
 					"name": "prettier+oxc-parser",
-					"ratio": 64.7732,
-					"ratio_stddev": 1.5459
+					"ratio": 49.6422,
+					"ratio_stddev": 1.2442
 				},
 				{
 					"name": "prettier",
-					"ratio": 107.3384,
-					"ratio_stddev": 2.5434
+					"ratio": 72.9032,
+					"ratio_stddev": 1.7071
 				}
 			],
 			"memory": [
 				{
 					"name": "prettier",
-					"mean_mb": 306.639,
-					"min_mb": 294.449,
-					"max_mb": 322.785,
-					"ratio": 21.1881,
-					"ratio_stddev": 0.6088
+					"mean_mb": 298.569,
+					"min_mb": 280.992,
+					"max_mb": 315.875,
+					"ratio": 23.5249,
+					"ratio_stddev": 0.7269
 				},
 				{
 					"name": "prettier+oxc-parser",
-					"mean_mb": 196.974,
-					"min_mb": 193.93,
-					"max_mb": 198.742,
-					"ratio": 13.6104,
-					"ratio_stddev": 0.1631
+					"mean_mb": 240.642,
+					"min_mb": 239.137,
+					"max_mb": 242.527,
+					"ratio": 18.9607,
+					"ratio_stddev": 0.1992
 				},
 				{
 					"name": "biome",
-					"mean_mb": 101.82,
-					"min_mb": 100.41,
-					"max_mb": 104.531,
-					"ratio": 7.0355,
-					"ratio_stddev": 0.1247
+					"mean_mb": 102.379,
+					"min_mb": 98.512,
+					"max_mb": 105.449,
+					"ratio": 8.0667,
+					"ratio_stddev": 0.1361
 				},
 				{
 					"name": "oxfmt",
-					"mean_mb": 104.381,
-					"min_mb": 104.145,
-					"max_mb": 104.551,
-					"ratio": 7.2125,
-					"ratio_stddev": 0.0757
+					"mean_mb": 106.471,
+					"min_mb": 106.277,
+					"max_mb": 106.605,
+					"ratio": 8.3891,
+					"ratio_stddev": 0.0832
 				},
 				{
 					"name": "bun-fmt",
-					"mean_mb": 23.658,
-					"min_mb": 23.207,
-					"max_mb": 23.875,
-					"ratio": 1.6347,
-					"ratio_stddev": 0.0197
+					"mean_mb": 25.21,
+					"min_mb": 24.898,
+					"max_mb": 25.402,
+					"ratio": 1.9864,
+					"ratio_stddev": 0.0237
 				},
 				{
 					"name": "tsv-npm",
-					"mean_mb": 49.621,
-					"min_mb": 49.379,
-					"max_mb": 49.973,
-					"ratio": 3.4287,
-					"ratio_stddev": 0.0375
+					"mean_mb": 48.11,
+					"min_mb": 47.773,
+					"max_mb": 48.313,
+					"ratio": 3.7907,
+					"ratio_stddev": 0.0391
 				},
 				{
 					"name": "tsv",
-					"mean_mb": 14.472,
-					"min_mb": 14.176,
-					"max_mb": 14.699
+					"mean_mb": 12.692,
+					"min_mb": 12.496,
+					"max_mb": 12.895
 				}
 			]
 		},
@@ -293,155 +293,155 @@
 			"timings": [
 				{
 					"name": "prettier",
-					"mean_ms": 8453.591,
-					"stddev_ms": 113.716,
-					"user_ms": 13907.215,
-					"system_ms": 852.699,
-					"min_ms": 8272.845,
-					"max_ms": 8605.467
+					"mean_ms": 8223.053,
+					"stddev_ms": 106.097,
+					"user_ms": 13957.375,
+					"system_ms": 613.613,
+					"min_ms": 8054.29,
+					"max_ms": 8398.14
 				},
 				{
 					"name": "prettier+oxc-parser",
-					"mean_ms": 6948.094,
-					"stddev_ms": 78.867,
-					"user_ms": 8835.094,
-					"system_ms": 605.11,
-					"min_ms": 6766.77,
-					"max_ms": 7052.974
+					"mean_ms": 6705.984,
+					"stddev_ms": 129.108,
+					"user_ms": 8951.436,
+					"system_ms": 483.228,
+					"min_ms": 6404.747,
+					"max_ms": 6831.065
 				},
 				{
 					"name": "biome",
-					"mean_ms": 211.01,
-					"stddev_ms": 2.26,
-					"user_ms": 1499.755,
-					"system_ms": 241.466,
-					"min_ms": 208.491,
-					"max_ms": 215.484
+					"mean_ms": 192.702,
+					"stddev_ms": 2.081,
+					"user_ms": 1300.566,
+					"system_ms": 211.917,
+					"min_ms": 190.477,
+					"max_ms": 197.462
 				},
 				{
 					"name": "oxfmt",
-					"mean_ms": 104.704,
-					"stddev_ms": 2.113,
-					"user_ms": 433.48,
-					"system_ms": 245.434,
-					"min_ms": 101.935,
-					"max_ms": 107.68
+					"mean_ms": 103.562,
+					"stddev_ms": 3.213,
+					"user_ms": 418.799,
+					"system_ms": 258.709,
+					"min_ms": 96.913,
+					"max_ms": 107.466
 				},
 				{
 					"name": "bun-fmt",
-					"mean_ms": 66.65,
-					"stddev_ms": 0.632,
-					"user_ms": 311.932,
-					"system_ms": 281.206,
-					"min_ms": 65.731,
-					"max_ms": 67.802
+					"mean_ms": 66.015,
+					"stddev_ms": 0.789,
+					"user_ms": 317.876,
+					"system_ms": 304.472,
+					"min_ms": 64.865,
+					"max_ms": 66.999
 				},
 				{
 					"name": "tsv-npm",
-					"mean_ms": 69.472,
-					"stddev_ms": 1.051,
-					"user_ms": 230.128,
-					"system_ms": 135.08,
-					"min_ms": 67.747,
-					"max_ms": 70.755
+					"mean_ms": 62.093,
+					"stddev_ms": 1.044,
+					"user_ms": 205.908,
+					"system_ms": 128.879,
+					"min_ms": 60.936,
+					"max_ms": 64.285
 				},
 				{
 					"name": "tsv",
-					"mean_ms": 39.314,
-					"stddev_ms": 0.279,
-					"user_ms": 197.62,
-					"system_ms": 133.576,
-					"min_ms": 38.861,
-					"max_ms": 39.716
+					"mean_ms": 36.878,
+					"stddev_ms": 0.294,
+					"user_ms": 202.021,
+					"system_ms": 108.282,
+					"min_ms": 36.322,
+					"max_ms": 37.404
 				}
 			],
 			"fastest": "tsv",
 			"speedups": [
 				{
-					"name": "bun-fmt",
-					"ratio": 1.6953,
-					"ratio_stddev": 0.0201
+					"name": "tsv-npm",
+					"ratio": 1.6837,
+					"ratio_stddev": 0.0313
 				},
 				{
-					"name": "tsv-npm",
-					"ratio": 1.7671,
-					"ratio_stddev": 0.0295
+					"name": "bun-fmt",
+					"ratio": 1.7901,
+					"ratio_stddev": 0.0257
 				},
 				{
 					"name": "oxfmt",
-					"ratio": 2.6633,
-					"ratio_stddev": 0.057
+					"ratio": 2.8082,
+					"ratio_stddev": 0.09
 				},
 				{
 					"name": "biome",
-					"ratio": 5.3673,
-					"ratio_stddev": 0.0689
+					"ratio": 5.2254,
+					"ratio_stddev": 0.0701
 				},
 				{
 					"name": "prettier+oxc-parser",
-					"ratio": 176.7314,
-					"ratio_stddev": 2.365
+					"ratio": 181.8422,
+					"ratio_stddev": 3.7891
 				},
 				{
 					"name": "prettier",
-					"ratio": 215.0252,
-					"ratio_stddev": 3.2694
+					"ratio": 222.9797,
+					"ratio_stddev": 3.3816
 				}
 			],
 			"memory": [
 				{
 					"name": "prettier",
-					"mean_mb": 456.054,
-					"min_mb": 396.426,
-					"max_mb": 541.848,
-					"ratio": 21.5171,
-					"ratio_stddev": 1.9051
+					"mean_mb": 441.715,
+					"min_mb": 404.063,
+					"max_mb": 503.426,
+					"ratio": 22.693,
+					"ratio_stddev": 1.6619
 				},
 				{
 					"name": "prettier+oxc-parser",
-					"mean_mb": 303.923,
-					"min_mb": 300.234,
-					"max_mb": 310.586,
-					"ratio": 14.3394,
-					"ratio_stddev": 0.3597
+					"mean_mb": 274.707,
+					"min_mb": 256.969,
+					"max_mb": 306.395,
+					"ratio": 14.113,
+					"ratio_stddev": 0.8692
 				},
 				{
 					"name": "biome",
-					"mean_mb": 154.789,
-					"min_mb": 151.648,
-					"max_mb": 158.363,
-					"ratio": 7.3031,
-					"ratio_stddev": 0.1986
+					"mean_mb": 160.623,
+					"min_mb": 157.832,
+					"max_mb": 165.445,
+					"ratio": 8.252,
+					"ratio_stddev": 0.2215
 				},
 				{
 					"name": "oxfmt",
-					"mean_mb": 192.852,
-					"min_mb": 183.82,
-					"max_mb": 201.117,
-					"ratio": 9.099,
-					"ratio_stddev": 0.2961
+					"mean_mb": 193.696,
+					"min_mb": 189.438,
+					"max_mb": 200.16,
+					"ratio": 9.9511,
+					"ratio_stddev": 0.2975
 				},
 				{
 					"name": "bun-fmt",
-					"mean_mb": 49.893,
-					"min_mb": 49.598,
-					"max_mb": 50.219,
-					"ratio": 2.354,
-					"ratio_stddev": 0.0551
+					"mean_mb": 50.317,
+					"min_mb": 49.875,
+					"max_mb": 50.551,
+					"ratio": 2.585,
+					"ratio_stddev": 0.0592
 				},
 				{
 					"name": "tsv-npm",
-					"mean_mb": 49.661,
-					"min_mb": 49.469,
-					"max_mb": 49.844,
-					"ratio": 2.343,
-					"ratio_stddev": 0.0542
+					"mean_mb": 47.936,
+					"min_mb": 46.043,
+					"max_mb": 48.344,
+					"ratio": 2.4627,
+					"ratio_stddev": 0.0649
 				},
 				{
 					"name": "tsv",
-					"mean_mb": 21.195,
-					"min_mb": 20.57,
-					"max_mb": 21.895
+					"mean_mb": 19.465,
+					"min_mb": 18.953,
+					"max_mb": 20.195
 				}
 			]
 		},
@@ -483,89 +483,89 @@
 			"timings": [
 				{
 					"name": "rsvelte-fmt",
-					"mean_ms": 167.924,
-					"stddev_ms": 5.633,
-					"user_ms": 634.883,
-					"system_ms": 685.66,
-					"min_ms": 160.233,
-					"max_ms": 178.536
+					"mean_ms": 160.602,
+					"stddev_ms": 8.148,
+					"user_ms": 586.446,
+					"system_ms": 638.778,
+					"min_ms": 149.933,
+					"max_ms": 176.233
 				},
 				{
 					"name": "bun-fmt",
-					"mean_ms": 61.433,
-					"stddev_ms": 1.189,
-					"user_ms": 387.567,
-					"system_ms": 187.5,
-					"min_ms": 60.046,
-					"max_ms": 63.871
+					"mean_ms": 60.133,
+					"stddev_ms": 0.615,
+					"user_ms": 408.572,
+					"system_ms": 173.313,
+					"min_ms": 59.314,
+					"max_ms": 61.323
 				},
 				{
 					"name": "tsv-npm",
-					"mean_ms": 54.735,
-					"stddev_ms": 0.646,
-					"user_ms": 135.91,
-					"system_ms": 95.482,
-					"min_ms": 53.789,
-					"max_ms": 55.573
+					"mean_ms": 46.55,
+					"stddev_ms": 0.73,
+					"user_ms": 132.471,
+					"system_ms": 77.116,
+					"min_ms": 45.583,
+					"max_ms": 47.676
 				},
 				{
 					"name": "tsv",
-					"mean_ms": 23.959,
-					"stddev_ms": 0.677,
-					"user_ms": 108.43,
-					"system_ms": 89.725,
-					"min_ms": 22.784,
-					"max_ms": 24.935
+					"mean_ms": 22.135,
+					"stddev_ms": 0.132,
+					"user_ms": 106.093,
+					"system_ms": 76.735,
+					"min_ms": 21.971,
+					"max_ms": 22.313
 				}
 			],
 			"fastest": "tsv",
 			"speedups": [
 				{
 					"name": "tsv-npm",
-					"ratio": 2.2845,
-					"ratio_stddev": 0.07
+					"ratio": 2.103,
+					"ratio_stddev": 0.0353
 				},
 				{
 					"name": "bun-fmt",
-					"ratio": 2.5641,
-					"ratio_stddev": 0.0878
+					"ratio": 2.7167,
+					"ratio_stddev": 0.0321
 				},
 				{
 					"name": "rsvelte-fmt",
-					"ratio": 7.0089,
-					"ratio_stddev": 0.3075
+					"ratio": 7.2556,
+					"ratio_stddev": 0.3706
 				}
 			],
 			"memory": [
 				{
 					"name": "rsvelte-fmt",
-					"mean_mb": 149.482,
-					"min_mb": 131.684,
-					"max_mb": 161.543,
-					"ratio": 11.8354,
-					"ratio_stddev": 0.724
+					"mean_mb": 133.069,
+					"min_mb": 123.844,
+					"max_mb": 144.32,
+					"ratio": 10.3723,
+					"ratio_stddev": 0.4491
 				},
 				{
 					"name": "bun-fmt",
-					"mean_mb": 51.998,
-					"min_mb": 51.563,
-					"max_mb": 52.551,
-					"ratio": 4.117,
-					"ratio_stddev": 0.0819
+					"mean_mb": 52.482,
+					"min_mb": 52.105,
+					"max_mb": 53.137,
+					"ratio": 4.0908,
+					"ratio_stddev": 0.0725
 				},
 				{
 					"name": "tsv-npm",
-					"mean_mb": 49.584,
-					"min_mb": 49.297,
-					"max_mb": 49.797,
-					"ratio": 3.9258,
-					"ratio_stddev": 0.0758
+					"mean_mb": 48.194,
+					"min_mb": 48.094,
+					"max_mb": 48.266,
+					"ratio": 3.7566,
+					"ratio_stddev": 0.0631
 				},
 				{
 					"name": "tsv",
-					"mean_mb": 12.63,
-					"min_mb": 12.324,
-					"max_mb": 13.074
+					"mean_mb": 12.829,
+					"min_mb": 12.535,
+					"max_mb": 13.129
 				}
 			]
 		},
@@ -613,111 +613,111 @@
 			"timings": [
 				{
 					"name": "tsv-wasm-bun",
-					"mean_ms": 108.992,
-					"stddev_ms": 2.752,
-					"user_ms": 593.679,
-					"system_ms": 85.712,
-					"min_ms": 105.132,
-					"max_ms": 114.505
+					"mean_ms": 108.689,
+					"stddev_ms": 2.88,
+					"user_ms": 577.433,
+					"system_ms": 79.957,
+					"min_ms": 104.103,
+					"max_ms": 116.672
 				},
 				{
 					"name": "tsv-wasm",
-					"mean_ms": 172.512,
-					"stddev_ms": 5.811,
-					"user_ms": 406.508,
-					"system_ms": 66.518,
-					"min_ms": 160.798,
-					"max_ms": 183.289
+					"mean_ms": 178.106,
+					"stddev_ms": 3.622,
+					"user_ms": 473.543,
+					"system_ms": 57.072,
+					"min_ms": 172.181,
+					"max_ms": 186.345
 				},
 				{
 					"name": "tsv-npm",
-					"mean_ms": 45.47,
-					"stddev_ms": 1.157,
-					"user_ms": 31.084,
-					"system_ms": 16.83,
-					"min_ms": 43.145,
-					"max_ms": 48.634
+					"mean_ms": 38.427,
+					"stddev_ms": 0.946,
+					"user_ms": 25.413,
+					"system_ms": 14.945,
+					"min_ms": 37.09,
+					"max_ms": 40.643
 				},
 				{
 					"name": "tsv-npm-bun",
-					"mean_ms": 24.763,
-					"stddev_ms": 0.312,
-					"user_ms": 13.018,
-					"system_ms": 13.113,
-					"min_ms": 24.347,
-					"max_ms": 25.565
+					"mean_ms": 22.343,
+					"stddev_ms": 0.466,
+					"user_ms": 10.535,
+					"system_ms": 12.012,
+					"min_ms": 21.87,
+					"max_ms": 23.482
 				},
 				{
 					"name": "tsv",
-					"mean_ms": 15.096,
-					"stddev_ms": 0.514,
-					"user_ms": 7.141,
-					"system_ms": 7.97,
-					"min_ms": 13.774,
-					"max_ms": 16.009
+					"mean_ms": 13.85,
+					"stddev_ms": 0.306,
+					"user_ms": 7.306,
+					"system_ms": 6.438,
+					"min_ms": 13.255,
+					"max_ms": 14.643
 				}
 			],
 			"fastest": "tsv",
 			"speedups": [
 				{
 					"name": "tsv-npm-bun",
-					"ratio": 1.6404,
-					"ratio_stddev": 0.0596
+					"ratio": 1.6132,
+					"ratio_stddev": 0.049
 				},
 				{
 					"name": "tsv-npm",
-					"ratio": 3.012,
-					"ratio_stddev": 0.1281
+					"ratio": 2.7746,
+					"ratio_stddev": 0.0918
 				},
 				{
 					"name": "tsv-wasm-bun",
-					"ratio": 7.2197,
-					"ratio_stddev": 0.3061
+					"ratio": 7.8476,
+					"ratio_stddev": 0.2707
 				},
 				{
 					"name": "tsv-wasm",
-					"ratio": 11.4274,
-					"ratio_stddev": 0.5474
+					"ratio": 12.8597,
+					"ratio_stddev": 0.3861
 				}
 			],
 			"memory": [
 				{
 					"name": "tsv-wasm-bun",
-					"mean_mb": 138.262,
-					"min_mb": 134.73,
-					"max_mb": 144.238,
-					"ratio": 9.5386,
-					"ratio_stddev": 0.1946
+					"mean_mb": 144.201,
+					"min_mb": 138.961,
+					"max_mb": 147.309,
+					"ratio": 11.2405,
+					"ratio_stddev": 0.2133
 				},
 				{
 					"name": "tsv-wasm",
-					"mean_mb": 122.143,
-					"min_mb": 118.543,
-					"max_mb": 127.395,
-					"ratio": 8.4266,
-					"ratio_stddev": 0.2023
+					"mean_mb": 129.896,
+					"min_mb": 125.813,
+					"max_mb": 132.09,
+					"ratio": 10.1254,
+					"ratio_stddev": 0.1812
 				},
 				{
 					"name": "tsv-npm",
-					"mean_mb": 49.559,
-					"min_mb": 47.727,
-					"max_mb": 49.82,
-					"ratio": 3.4191,
-					"ratio_stddev": 0.0403
+					"mean_mb": 47.961,
+					"min_mb": 45.992,
+					"max_mb": 48.324,
+					"ratio": 3.7385,
+					"ratio_stddev": 0.0626
 				},
 				{
 					"name": "tsv-npm-bun",
-					"mean_mb": 20.879,
-					"min_mb": 20.734,
-					"max_mb": 21.109,
-					"ratio": 1.4404,
-					"ratio_stddev": 0.0132
+					"mean_mb": 28.719,
+					"min_mb": 28.5,
+					"max_mb": 28.879,
+					"ratio": 2.2386,
+					"ratio_stddev": 0.0228
 				},
 				{
 					"name": "tsv",
-					"mean_mb": 14.495,
-					"min_mb": 14.285,
-					"max_mb": 14.816
+					"mean_mb": 12.829,
+					"min_mb": 12.5,
+					"max_mb": 13.105
 				}
 			]
 		}

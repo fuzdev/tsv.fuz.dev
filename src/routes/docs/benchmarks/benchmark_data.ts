@@ -491,6 +491,7 @@ const CATEGORY_BY_NAME: Record<string, ImplementationCategory> = {
 	// the json ones
 	tsv: 'tsv_native',
 	'tsv+locations': 'tsv_native_json',
+	// Deno's FFI only (the shipped N-API addon has no internal export)
 	'tsv-internal': 'tsv_native',
 	'tsv-wasm': 'tsv_wasm',
 	'tsv-wasm+locations': 'tsv_wasm_json',
@@ -522,8 +523,8 @@ const CATEGORY_BY_NAME: Record<string, ImplementationCategory> = {
 /**
  * A row's hue. A name identifies a row only together with its group: tsv's default
  * parse rows share the format rows' bare names (`tsv`, `tsv-wasm`) but hand JS a
- * JSON wire, so in a parse group every tsv row but the `-internal` ones takes the
- * json hue.
+ * materialized tree (decoded from the tape), so in a parse group every tsv row but
+ * the `-internal` ones takes the `_json` hue.
  */
 export const categorize_row = (group: string, name: string): ImplementationCategory => {
 	const category = CATEGORY_BY_NAME[name] ?? 'oxc';
@@ -577,7 +578,7 @@ const TSV_RANK_BASE = Object.keys(CROSS_TOOL_RANK).length;
  * rows read in a stable, meaningful sequence across every group: the canonical
  * reference first (the default 1.00x anchor), then the cross-tool comparisons
  * (alphabetically: biome, dprint — whose category malva shares — oxc, postcss,
- * rsvelte, swc, yuku), then tsv's JSON-materializing
+ * rsvelte, swc, yuku), then tsv's tree-materializing
  * parse rows (the default span-only wire before `+locations`, which adds `loc` in
  * JS), then tsv's own engine rows — `tsv`/`tsv-wasm` in the format groups, the
  * `-internal` rows in the parse groups.
@@ -586,7 +587,7 @@ const speed_entry_rank = (entry: BenchmarkDisplayEntry): number => {
 	const rank = CROSS_TOOL_RANK[entry.category];
 	if (rank !== undefined) return rank;
 	if (entry.category === 'tsv_native_json' || entry.category === 'tsv_wasm_json') {
-		// tsv json: the span-only default, then `+locations`
+		// tsv's materialized trees: the span-only default, then `+locations`
 		return entry.name.endsWith('+locations') ? TSV_RANK_BASE + 1 : TSV_RANK_BASE;
 	}
 	return TSV_RANK_BASE + 2; // tsv's engine rows: `tsv`/`tsv-wasm` (format), `-internal` (parse, no JS materialization)
@@ -695,7 +696,7 @@ export const derive_benchmark_groups = (baseline: BenchmarkBaseline): Array<Benc
 		});
 
 		// Fixed order (see `compare_speed_entries`): canonical leads as the default 1.0x
-		// anchor, then the cross-tool rows, tsv's json wires, then tsv's internal engine
+		// anchor, then the cross-tool rows, tsv's materialized trees, then tsv's internal engine
 		display_entries.sort(compare_speed_entries);
 
 		// the timed set is the per-group intersection, so every timed row carries the
@@ -1052,21 +1053,4 @@ export const benchmark_speedup = (
 	const b = find(faster)?.mean_ns;
 	if (!a || !b) return undefined;
 	return a / b;
-};
-
-/**
- * The share of `whole`'s time it spends beyond what `part` takes, within one group
- * — what a row costs over a sibling that stops earlier (the JSON hand-off's share
- * of a parse row, against the internal row that builds the same AST and stops).
- *
- * @returns the fraction, or `undefined` when either entry is absent from the report
- */
-export const benchmark_time_share_beyond = (
-	baseline: BenchmarkBaseline,
-	group: string,
-	whole: string,
-	part: string
-): number | undefined => {
-	const ratio = benchmark_speedup(baseline, group, whole, part);
-	return ratio === undefined ? undefined : 1 - 1 / ratio;
 };

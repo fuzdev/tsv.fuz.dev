@@ -14,7 +14,6 @@
 
 	import { benchmarks_json } from './benchmarks.ts';
 	import { benchmarks_cross_runtime_json } from './benchmarks_cross_runtime.ts';
-	import { derive_runtime_leads } from './benchmark_cross_runtime.ts';
 	import {
 		benchmarks_cli,
 		cli_bare_readings,
@@ -28,7 +27,6 @@
 	} from './benchmarks_cli.ts';
 	import {
 		benchmark_speedup,
-		benchmark_time_share_beyond,
 		corpus_repo_ref_commit,
 		corpus_repo_ref_url,
 		CORPUS_SOURCE_LABELS,
@@ -50,8 +48,6 @@
 		format_group_label,
 		format_ratio_approx,
 		format_runtime_display,
-		format_runtime_name,
-		format_share_approx,
 		format_share_ceil,
 		format_unstable_readings
 	} from './benchmark_display.ts';
@@ -168,35 +164,17 @@
 	const parse_ts_vs_acorn = speedup('parse_ts_vs_acorn');
 	// What `{locations: true}` costs over the default span-only wire, same engine.
 	const parse_ts_loc_cost = speedup('parse_ts_loc_cost');
-	const parse_ts_yuku_vs_tsv = speedup('parse_ts_yuku_vs_tsv');
-	const parse_ts_oxc_raw_vs_tsv = speedup('parse_ts_oxc_raw_vs_tsv');
-	const parse_ts_yuku_wasm_vs_tsv_wasm = speedup('parse_ts_yuku_wasm_vs_tsv_wasm');
+	// tsv's default wire against the trees handed to JS as a binary buffer, like tsv's tape
+	const parse_ts_vs_oxc_raw = speedup('parse_ts_vs_oxc_raw');
+	const parse_ts_vs_yuku = speedup('parse_ts_vs_yuku');
 	// Svelte pairs `{locations: true}`, whose `loc` is a superset of Svelte's own, with
 	// the parsers that carry one (Svelte's, and rsvelte's, which emits the same wire);
-	// CSS pairs the default wire with `parseCss`, which emits no `loc` either. CSS runs
-	// against tsv, so those two are quoted in that direction.
+	// CSS pairs the default wire with `parseCss`, which emits no `loc` either.
 	const parse_svelte_vs_compiler = speedup('parse_svelte_vs_compiler');
 	const parse_svelte_default_vs_compiler = speedup('parse_svelte_default_vs_compiler');
 	const parse_svelte_vs_rsvelte = speedup('parse_svelte_vs_rsvelte');
-	const parse_css_compiler_vs_tsv = speedup('parse_css_compiler_vs_tsv');
-	const parse_css_postcss_vs_tsv = speedup('parse_css_postcss_vs_tsv');
-	// The JSON hand-off's share of tsv's CSS parse row: everything the JSON wire
-	// costs beyond the internal row, which builds the same AST and stops.
-	const parse_css_wire_share = format_share_approx(
-		benchmark_time_share_beyond(benchmarks_json, 'parse/css', 'tsv', 'tsv-internal')
-	);
-	// The CSS claims above are the Node report's; where another runtime's `parseCss` is
-	// slow enough that tsv's default parse overtakes it, the copy says so. A lead that
-	// would print as ~1.0x is no lead.
-	const css_runtime_leads = derive_runtime_leads(
-		benchmarks_cross_runtime_json,
-		'parse/css',
-		'svelte/compiler',
-		'tsv'
-	).filter((lead) => format_ratio_approx(lead.ratio) !== '1.0x');
-	const css_lead_runtimes = css_runtime_leads
-		.map((lead) => format_runtime_name(lead.runtime))
-		.join(' and ');
+	const parse_css_vs_compiler = speedup('parse_css_vs_compiler');
+	const parse_css_vs_postcss = speedup('parse_css_vs_postcss');
 	// rsvelte's parse addon targets its own upstream Svelte, which can sit a release
 	// apart from the pin the svelte/compiler row runs — said only while the two differ
 	const svelte_version = benchmarks_json.versions.svelte;
@@ -295,10 +273,10 @@
 				</li>
 				<li>
 					Parsing TypeScript to its default span-only AST (offsets only, like Oxc's), tsv is
-					natively ~{parse_ts_vs_oxc} faster than oxc-parser's default JSON transfer, but
-					~{parse_ts_oxc_raw_vs_tsv} slower than its raw
-					transfer{instability_note('parse_ts_oxc_raw_vs_tsv')} and ~{parse_ts_yuku_vs_tsv} slower
-					than yuku-parser (~{parse_ts_yuku_wasm_vs_tsv_wasm} as wasm; see
+					natively ~{parse_ts_vs_oxc} faster than oxc-parser's default JSON transfer,
+					~{parse_ts_vs_oxc_raw} faster than its raw
+					transfer{instability_note('parse_ts_vs_oxc_raw')}, and ~{parse_ts_vs_yuku} faster than
+					yuku-parser (see
 					<a href="#{docs_slugify(PARSE_SECTION_TITLE)}">{PARSE_SECTION_TITLE}</a>). With
 					<code>{'{locations: true}'}</code>, which adds acorn's per-node line/column
 					<code>loc</code>, it is ~{parse_ts_vs_acorn} faster than acorn-typescript, the parser it
@@ -311,16 +289,10 @@
 					span-only AST is ~{parse_svelte_default_vs_compiler} faster than svelte/compiler.
 				</li>
 				<li>
-					Parsing CSS runs the other way, largely because Svelte has a lower fidelity CSS AST which
-					tsv parses to more spec-faithful granularity: Svelte's own <code>parseCss</code> is
-					~{parse_css_compiler_vs_tsv} faster than tsv's default parse, and PostCSS
-					~{parse_css_postcss_vs_tsv} faster (see
+					Parsing CSS, tsv's default parse is ~{parse_css_vs_compiler} faster than Svelte's own
+					<code>parseCss</code> and ~{parse_css_vs_postcss} faster than PostCSS, and leads both
+					under every runtime timed here (see
 					<a href="#{docs_slugify(PARSE_SECTION_TITLE)}">{PARSE_SECTION_TITLE}</a>).
-					{#each css_runtime_leads as lead (lead.runtime)}
-						Under {format_runtime_name(lead.runtime)} it flips: tsv's default parse leads
-						<code>parseCss</code> by ~{format_ratio_approx(lead.ratio)}, with <code>parseCss</code>
-						~{format_ratio_approx(lead.slower_vs_base)} slower there than under Node.
-					{/each}
 				</li>
 				<li>
 					End to end as a CLI, tsv formats the JSX-free subset of a real TypeScript repo
@@ -474,8 +446,9 @@
 			</p>
 			<p>
 				tsv and <a href="https://oxc.rs/docs/guide/usage/parser">oxc-parser</a>, in its default
-				mode, share a mechanism: both serialize the AST to JSON in Rust and hand it to the JS
-				engine's <code>JSON.parse</code>, native and wasm alike. tsv is timed three ways:
+				mode, hand the tree to JS differently: oxc-parser serializes it to JSON in Rust for the JS
+				engine's <code>JSON.parse</code>, while tsv writes a compact binary tape that a generated JS
+				decoder builds the objects from, native and wasm alike. tsv is timed three ways:
 			</p>
 			<ul>
 				<li>
@@ -496,14 +469,16 @@
 				<li>
 					<code>internal</code> builds tsv's AST in Rust and stops: no serialization, nothing
 					materialized in JS. These entries show raw engine speed. Their gap to the default entries
-					is what serializing and handing off costs tsv, not a cross-tool comparison.
+					is what writing and decoding the tape costs tsv, not a cross-tool comparison. The shipped
+					native addon has no such entry point, so only <code>tsv-wasm internal</code> is charted; a
+					native one is timed only under Deno's FFI, where no Node baseline anchors it.
 				</li>
 			</ul>
 			<p>
 				<code>oxc-parser-raw</code> is the same native Oxc parse and the same tree, handed to JS
 				through Oxc's experimental raw transfer instead: a shared buffer that generated JS
-				deserializes into objects before the call returns, skipping the JSON. tsv ships no such
-				path. Oxc supports it natively only, and not under Bun.
+				deserializes into objects before the call returns, skipping the JSON, much as tsv's tape
+				does. Oxc supports it natively only, and not under Bun.
 			</p>
 			<p>
 				yuku-parser, a JS/TS parser written in Zig, emits the same span-only AST as Oxc, so it too
@@ -519,20 +494,9 @@
 				<p>Notes:</p>
 				<ul>
 					<li>
-						Parsers written in JS skip the Rust-to-JS serialization that tsv and oxc-parser's
-						default JSON path pay for. On CSS the JSON hand-off is ~{parse_css_wire_share} of tsv's
-						time (the gap between its default and <code>internal</code> entries), and Svelte's
-						<code>parseCss</code> and PostCSS both finish ahead of tsv's default entries under Node.
-						{#if css_runtime_leads.length}
-							Under {css_lead_runtimes}, tsv overtakes <code>parseCss</code>; the
-							<a href="#{docs_slugify(CROSS_RUNTIME_SECTION_TITLE)}">
-								{CROSS_RUNTIME_SECTION_TITLE}
-							</a>
-							section has the per-runtime numbers.
-						{/if}
-						The CSS corpus is also the page's weakest sample (see
-						<a href="#{docs_slugify(CORPUS_SECTION_TITLE)}">Corpus</a>), so those ratios are the
-						least representative.
+						The CSS corpus is the page's weakest sample (see
+						<a href="#{docs_slugify(CORPUS_SECTION_TITLE)}">Corpus</a>), so its ratios are the least
+						representative.
 					</li>
 					<li>
 						Biome is grayed out across all three parse groups: its in-process API exposes no parse
@@ -547,11 +511,11 @@
 						<a href="#{docs_slugify(DETAILS_SECTION_TITLE)}">{DETAILS_SECTION_TITLE}</a>).
 					</li>
 					<li>
-						rsvelte's parser shares tsv's mechanism, a JSON string the caller
-						<code>JSON.parse</code>s, but delivers Svelte's own AST: <code>loc</code> on the
-						acorn-parsed nodes plus <code>name_loc</code>. So <code>rsvelte-parse</code> compares
-						against the <code>+locations</code> entries, whose <code>loc</code> on every node is a
-						superset of it, rather than the span-only default. Its second entry passes rsvelte's own
+						rsvelte's parser hands JS a JSON string the caller <code>JSON.parse</code>s (tsv hands a
+						binary tape), and delivers Svelte's own AST: <code>loc</code> on the acorn-parsed nodes
+						plus <code>name_loc</code>. So <code>rsvelte-parse</code> compares against the
+						<code>+locations</code> entries, whose <code>loc</code> on every node is a superset of
+						it, rather than the span-only default. Its second entry passes rsvelte's own
 						<code>skipExpressionLoc</code>, which drops <code>loc</code> from every JS node but
 						keeps <code>name_loc</code> and the comments' <code>loc</code>, so it sits near tsv's
 						span-only output without matching it. rsvelte also has <code>parseEnvelope</code>, a
@@ -687,7 +651,7 @@
 					The <code>internal</code> rows cross the binding boundary but materialize nothing on the
 					JS side, so a delta there is the boundary, each engine's hand-off of the source string
 					into it, and for the wasm rows each engine's wasm compiler. The parse rows that
-					materialize JSON add each engine's <code>JSON.parse</code> on top, and the
+					materialize a tree add each engine's run of tsv's tape decoder on top, and the
 					<code>+locations</code> rows the JS walk that rebuilds <code>loc</code>.
 				</p>
 			</aside>
@@ -706,7 +670,7 @@
 			<p>
 				These are warm numbers: every row runs warmup sweeps before it is timed, so a cold one-shot
 				call pays more. Each native or wasm call also pays a string encode across the binding
-				boundary, and a decode wherever it hands back text or JSON, which the JS tools skip.
+				boundary, and a decode wherever it hands back text or a tape, which the JS tools skip.
 			</p>
 			{#if native_profile_guided}
 				<p>

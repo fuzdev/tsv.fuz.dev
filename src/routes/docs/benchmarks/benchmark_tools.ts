@@ -67,14 +67,7 @@ export const TOOL_SUPPORT: ReadonlyArray<ToolSupport> = [
 			svelte: { parse: true, format: true }
 		},
 		rows: {
-			parse: [
-				'tsv',
-				'tsv+locations',
-				'tsv-internal',
-				'tsv-wasm',
-				'tsv-wasm+locations',
-				'tsv-wasm-internal'
-			],
+			parse: ['tsv', 'tsv+locations', 'tsv-wasm', 'tsv-wasm+locations', 'tsv-wasm-internal'],
 			format: ['tsv', 'tsv-wasm']
 		},
 		cli_labels: ['tsv']

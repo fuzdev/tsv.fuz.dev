@@ -10,7 +10,6 @@ import {
 	format_label,
 	format_percent,
 	format_list_and,
-	format_share_approx,
 	format_share_ceil,
 	format_speedup,
 	format_count_maybe,
@@ -193,15 +192,6 @@ describe('format_list_and', () => {
 		assert.strictEqual(format_list_and(['a']), 'a');
 		assert.strictEqual(format_list_and(['a', 'b']), 'a and b');
 		assert.strictEqual(format_list_and(['a', 'b', 'c']), 'a, b, and c');
-	});
-});
-
-describe('format_share_approx', () => {
-	test('rounds a fraction to a whole percentage, dash when missing', () => {
-		assert.strictEqual(format_share_approx(0.3846), '38%');
-		assert.strictEqual(format_share_approx(0.0667), '7%');
-		assert.strictEqual(format_share_approx(1), '100%');
-		assert.strictEqual(format_share_approx(undefined), '—');
 	});
 });
 
