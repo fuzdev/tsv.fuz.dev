@@ -163,17 +163,10 @@ describe('benchmarks.json binary sizes', () => {
 		);
 	});
 
-	test('the size notes on the js bundles hold: full barely over formatter, and gz flatters them', () => {
+	test('the size note on the js bundles holds: gz flatters them', () => {
 		const sizes = benchmarks_json.binary_sizes;
 		const bundles = sizes.filter((s) => s.kind === 'js');
-		const named = (capability: string) =>
-			bundles.find((s) => SIZE_CAPABILITY_BY_LABEL[s.label] === capability);
-		const full = named('full');
-		const formatter = named('formatter');
-		assert(full && formatter, 'the full and formatter bundles are missing');
-		// "barely larger": the formatter already contains the Svelte parser
-		assert.isAbove(full.bytes, formatter.bytes);
-		assert.isBelow(full.bytes, formatter.bytes * 1.01);
+		assert.isNotEmpty(bundles);
 		// "minified JS compresses much better than tsv's wasm" — tsv's only: other wasm
 		// builds (biome's, dprint's) gzip about as well as the bundles
 		const gz_share = (s: (typeof sizes)[number]) => (s.gzip_bytes ?? NaN) / s.bytes;
@@ -185,17 +178,6 @@ describe('benchmarks.json binary sizes', () => {
 		for (const bundle of bundles) {
 			assert.isBelow(gz_share(bundle), best_tsv_wasm * 0.8, bundle.label);
 		}
-	});
-
-	test('the dprint and Malva note reads the sizes: Malva smaller on scope, dprint larger regardless', () => {
-		const size = (label: string) => {
-			const found = benchmarks_json.binary_sizes.find((s) => s.label === label);
-			assert(found, `${label} is missing`);
-			return found.bytes;
-		};
-		const tsv_format = size('tsv-format-wasm');
-		assert.isBelow(size('malva (wasm)'), tsv_format);
-		assert.isAbove(size('dprint (wasm)'), tsv_format);
 	});
 
 	test('the browser formatter group ends with a disabled oxfmt (wasm) placeholder, since oxfmt has no wasm build', () => {

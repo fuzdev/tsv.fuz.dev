@@ -196,8 +196,7 @@ const SCENARIO_COPY: Record<string, CliScenarioCopy> = {
 	[CLI_SVELTE_KEY]: {
 		heading: 'Svelte corpus',
 		prose_name: 'the Svelte corpus',
-		description:
-			'tsv against two other native Svelte formatters, rsvelte-fmt (in Rust) and Bun’s. rsvelte-fmt’s time includes the Oxfmt it launches for the file types it doesn’t format itself, which walks the corpus and finds none.',
+		description: 'tsv against two other native Svelte formatters, rsvelte-fmt (in Rust) and Bun’s.',
 		crash_context: {
 			name: 'rsvelte-fmt',
 			note: 'rsvelte-fmt 0.7.x can abort when its stdout and stderr share a pipe, and the harness doesn’t retry.'
@@ -208,7 +207,7 @@ const SCENARIO_COPY: Record<string, CliScenarioCopy> = {
 		heading: 'tsv delivery paths',
 		prose_name: 'the delivery paths',
 		description:
-			'Every row is tsv, delivered three ways: the native binary; the same binary through @fuzdev/tsv’s Node dispatcher; and @fuzdev/tsv-wasm, tsv’s CLI reimplemented in JS over a wasm engine, the package for platforms without a prebuilt binary. The two JS entries also run on Bun (the -bun rows), as bunx --bun tsv runs them. The corpus is one file, so the gaps are launch and engine cost, not file parallelism. In time, tsv-wasm still finishes well ahead of both Prettier rows in the single-file table, but behind Oxfmt, Biome, and Bun’s formatter.',
+			'Every row is tsv, delivered three ways: the native binary; the same binary through @fuzdev/tsv’s Node dispatcher; and @fuzdev/tsv-wasm, tsv’s CLI reimplemented in JS over a wasm engine, the package for platforms without a prebuilt binary. The -bun rows run the two JS entries under Bun. The corpus is one file, so the gaps are launch and engine cost, not file parallelism. In time, tsv-wasm still finishes ahead of both Prettier rows in the single-file table, but behind Oxfmt, Biome, and Bun’s formatter.',
 		tsv_only: true
 	}
 };

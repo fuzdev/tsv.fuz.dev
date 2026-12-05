@@ -103,7 +103,7 @@
 <p>
 	Times are per sweep: one full pass over the group's timed file set, as in the charts above. Ratios
 	are relative to <code>{base}</code>, negative when slower. The other tools' <code>native</code>
-	rows are their npm N-API addons under all three runtimes.
+	rows are their npm N-API addons, under every runtime that loads them.
 	{#if has_fail}
 		A <code>fail</code> means that runtime has no number for the row: either it can't load the
 		implementation (listed above when the report records it), or its report doesn't carry the row.

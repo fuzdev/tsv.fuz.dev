@@ -86,15 +86,12 @@
 		<p>Notes:</p>
 		<ul>
 			<li>
-				Every formatter is installed from npm, pinned by the fork's lockfile. Every other tool
-				except Bun's formatter is timed through its package's Node bin, so tsv has two rows wherever
-				it faces them. <code>{CLI_TSV_NPM_LABEL}</code> is the like-for-like row: the Node bin of
-				<a href="https://www.npmjs.com/package/@fuzdev/tsv"><code>@fuzdev/tsv</code></a>, which is
-				what <code>npx tsv</code> runs once it's installed. That bin is a small Node script, the
-				dispatcher, which hands its process over to the native binary; Biome's and rsvelte-fmt's
-				bins also start Node and then run a native binary, as a child process. The plain
-				<code>tsv</code> row runs the same binary directly from the platform package, skipping Node:
-				the bare binary.
+				Every formatter comes from npm and runs through its package's Node bin, except Bun's.
+				<code>{CLI_TSV_NPM_LABEL}</code> is the like-for-like row:
+				<a href="https://www.npmjs.com/package/@fuzdev/tsv"><code>@fuzdev/tsv</code></a>'s bin, a
+				small dispatcher that replaces its process with the native binary. Biome's and rsvelte-fmt's
+				bins start theirs as a child process. The plain <code>tsv</code> row is the bare binary.
+				Every tool is pinned to tsv's style, so these numbers aren't comparable with upstream's.
 			</li>
 			{#if bun_readings.length}
 				<li>
@@ -113,21 +110,19 @@
 				tsv, Oxfmt, Biome, rsvelte-fmt, and Bun's formatter parallelize across files; Prettier's
 				stable CLI formats them one at a time (its worker pool comes with
 				<code>--experimental-cli</code>, which the harness leaves off). No tool's thread count is
-				pinned, so the wall-clock ratios bake in each tool's parallelism, scale with core count, and
-				mean little apart from this machine.
+				pinned, so the wall-clock ratios include each tool's parallelism and depend on this
+				machine's core count.
 			</li>
 			<li>
-				The CPU ratio column compares <a href="https://github.com/sharkdp/hyperfine">hyperfine</a>'s
-				user plus system time, summed across threads and child processes. It is the
-				parallelism-neutral view, but only a rough proxy for engine speed: it also counts work other
-				than formatting, enough that even Prettier's CPU time exceeds its wall-clock time.
+				The CPU ratio is <a href="https://github.com/sharkdp/hyperfine">hyperfine</a>'s user plus
+				system time across threads and child processes. It's parallelism-neutral, but it counts more
+				than formatting.
 			</li>
 			<li>
-				tsv's dispatcher adds a fixed ~{npm_overhead} over the bare binary, most of it Node's own
-				startup (a bare <code>node -e ""</code> takes ~{format_ms(node_startup_ms)} on this
-				machine), which every other npm-bin row pays too. It adds little CPU beside the TypeScript
-				repo's multi-threaded work: in CPU time tsv leads Oxfmt there ~{npm_ts_cpu_vs_oxfmt} through
-				the dispatcher and ~{ts_cpu_vs_oxfmt} as the bare binary.
+				The dispatcher adds a fixed ~{npm_overhead}, mostly Node's startup
+				(~{format_ms(node_startup_ms)} for a bare <code>node -e ""</code> here), which every npm-bin
+				row pays. In CPU time tsv leads Oxfmt on the TypeScript repo ~{npm_ts_cpu_vs_oxfmt} through
+				it and ~{ts_cpu_vs_oxfmt} bare.
 			</li>
 			<li>
 				Peak memory is peak RSS, measured in a separate pass without warmups, with as many runs as
@@ -135,16 +130,6 @@
 				rows that run a native binary as a child of Node (Biome, rsvelte-fmt) are understated. tsv's
 				dispatcher replaces its own process with the binary instead, so its row is whichever of the
 				two peaked higher, in practice Node's.
-			</li>
-			<li>
-				As in the in-process charts, every formatter is pinned to tsv's fixed style in its own
-				option dialect, so these rows aren't comparable with upstream's published numbers, which
-				leave the tools nearer their defaults.
-			</li>
-			<li>
-				Before timing, a preflight run of each tool's check mode asserts that every formatter parses
-				every file, that those reporting a file count agree, and that each finds at least one file
-				to change, so a mis-scoped tool formatting nothing can't post an unbeatable time.
 			</li>
 		</ul>
 	</aside>

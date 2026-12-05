@@ -456,9 +456,8 @@ describe('prose ratios resolve', () => {
 	});
 
 	test('Prettier is a slow row in every format group, as Benchmarking details says', () => {
-		// "fewer than twice the floor's sweeps. Prettier ... is among them in each format
-		// group" — the list beneath renders from `derive_slow_row_groups`, so only this
-		// lead-in is prose
+		// "Rows that run fewer than twice that floor, Prettier in every format group" — the
+		// slow rows themselves are no longer listed, so this sentence is all the prose says
 		assert.strictEqual(SLOW_ROW_FLOOR_MULTIPLE, 2, 'the copy says "twice"');
 		const slow = derive_slow_row_groups(benchmarks_json);
 		assert.isNotEmpty(slow);

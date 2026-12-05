@@ -39,18 +39,12 @@
 					prettier-plugin-svelte, and the parsers tsv can replace (Svelte's, plus acorn with
 					acorn-typescript) — and aren't files any package ships. Each entry is a minified bundle of
 					only what its job imports for tsv's three languages: what you would deploy to a browser,
-					not what Node loads. The full entry is barely larger than the formatter, which already
-					contains the whole parse bundle: prettier-plugin-svelte needs Svelte's parser, which pulls
-					in acorn and acorn-typescript. Minified JS compresses much better than tsv's wasm, so
-					beside it these entries look smaller by <code>gz</code> than by raw bytes.
+					not what Node loads. Minified JS compresses much better than tsv's wasm, so beside it
+					these entries look smaller by <code>gz</code> than by raw bytes.
 				</li>
 				<li>
-					<code>dprint (wasm)</code>, <code>Malva (wasm)</code>, and <code>markup_fmt (wasm)</code>
-					expose no parser, so all three sit under Formatter beside tsv's format-only wasm build.
-					That build does Svelte, TypeScript/JS, and CSS in one artifact; Malva formats CSS and its
-					dialects only, dprint TypeScript/JS and JSX only, and markup_fmt the markup of Svelte and
-					other template languages, which needs the other two loaded beside it for a component's
-					script and style.
+					dprint, Malva, and markup_fmt are formatters only, each covering one of tsv's languages
+					(markup_fmt needs the other two for a component's script and style).
 				</li>
 				<li>
 					Biome's build carries its whole toolchain: parsers, formatters, and linters across the
@@ -83,10 +77,9 @@
 					<code>(ffi)</code> format and parse subsets are plain builds, sized only.
 				</li>
 				<li>
-					The <code>(ffi)</code> entries are tsv's C-ABI build, which isn't published: natively, tsv
-					ships only its full N-API addon, which is why <code>tsv (napi)</code> also stands under
-					Formatter and Parser. Read them as what the engine costs in that configuration, not as
-					something you can install.
+					The <code>(ffi)</code> entries are a C-ABI build tsv doesn't publish; natively it ships
+					only the full N-API addon, which is why <code>tsv (napi)</code> also stands under
+					Formatter and Parser.
 				</li>
 				<li>
 					The <code>{OXC_FULL_LABEL}</code> entry under Full toolchain sums Oxc's separate parser

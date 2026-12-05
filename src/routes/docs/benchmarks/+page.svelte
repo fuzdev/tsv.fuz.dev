@@ -33,19 +33,16 @@
 		derive_benchmark_groups,
 		derive_corpus_counts,
 		derive_corpus_source_table,
-		derive_slow_row_groups,
 		derive_sweep_stats,
 		derive_unstable_entries,
 		entry_instability,
 		is_native_build_profile_guided,
 		is_own_code_held_out,
-		parse_group_key,
 		UNSTABLE_PASS_SPREAD_THRESHOLD
 	} from './benchmark_data.ts';
 	import {
 		format_count,
 		format_count_maybe,
-		format_group_label,
 		format_ratio_approx,
 		format_runtime_display,
 		format_share_ceil,
@@ -109,13 +106,11 @@
 	const unstable_parse = unstable_entries.filter((e) => !e.group.startsWith('format/'));
 	const format_groups = groups.filter((g) => g.operation === 'format');
 	const parse_groups = groups.filter((g) => g.operation === 'parse');
-	// How many timed sweeps stand behind each row: the bench's per-pass floor, the
-	// passes, and the span of cleaned counts it actually kept — the slow rows stop near
-	// the floor in each pass, so a quiet cv there rests on a few dozen timings.
-	// (the shape tests require every timed row to carry the fields)
+	// How many timed sweeps stand behind each row: the bench's per-pass floor and the
+	// passes — the slow rows stop near the floor in each pass, so a quiet cv there rests
+	// on a few dozen timings. (the shape tests require every timed row to carry the fields)
 	const sweeps = derive_sweep_stats(benchmarks_json);
 	// which rows run near that floor, read off the report so the list can't go stale
-	const slow_row_groups = derive_slow_row_groups(benchmarks_json);
 	// how far two fresh processes of one row sat apart — the bound a small ratio is read against
 	const process_noise = benchmarks_json.process_noise ?? undefined;
 
@@ -258,8 +253,8 @@
 			<p>
 				tsv formats its three languages faster than Oxc and Biome in every in-process pairing here,
 				and its CLI outpaces theirs using less memory in every shared scenario. Its artifacts are
-				smaller than theirs too, except against oxc-parser's native build, since tsv publishes no
-				native parse-only build yet.
+				smaller than theirs too, except against oxc-parser's native build, since tsv's native
+				package is its full build.
 			</p>
 			<p>
 				Except in the CLI section, every timing here is in-process and one file at a time, isolating
@@ -278,7 +273,7 @@
 				<li>
 					Formatting Svelte, tsv is ~{format_svelte_vs_prettier} faster than Prettier
 					(~{format_svelte_wasm_vs_prettier} as wasm) and ~{format_svelte_vs_biome} faster than
-					Biome (wasm-vs-wasm), and rsvelte currently has no in-process API.
+					Biome (wasm-vs-wasm).
 				</li>
 				<li>
 					Formatting CSS, tsv is ~{format_css_vs_oxfmt} faster than Oxfmt (native-vs-native),
@@ -355,78 +350,51 @@
 				<p>Notes:</p>
 				<ul>
 					<li>
-						Each format row times the tool's own parse too: source in, formatted text out.
-						Wasm-vs-wasm and native-vs-native (N-API here) are the like-for-like pairings, and the
-						<code>tsv-wasm</code> rows run the full parse+format build, not the smaller format-only
-						or parse-only ones.
+						Each row includes the tool's own parse. Like-for-like reads are wasm-vs-wasm and
+						native-vs-native (N-API).
 					</li>
 					<li>
-						Every formatter is pinned to tsv's fixed style (width 100, tabs, single quotes, no
-						trailing commas) in its own option dialect, so each row does comparable layout work; the
-						harness spot-checks the pins at startup. Nothing grades output against an oracle: the
-						bench checks that output is non-empty and that tsv's native and wasm builds agree byte
-						for byte. tsv's own output is checked against Prettier's in
+						Every formatter is pinned to tsv's style (width 100, tabs, single quotes, no trailing
+						commas) in its own options, so each does comparable layout work. Output isn't graded
+						here, since each tool produces its own formatting; tsv's is checked against Prettier's
+						in
 						<a href="https://github.com/fuzdev/tsv/blob/main/docs/conformance_prettier.md">
 							its repo's conformance gates
 						</a>.
 					</li>
 					<li>
-						Every tool that takes a filename gets a synthetic one (<code>file.ts</code>,
-						<code>file.css</code>, <code>file.svelte</code>), so every row, Prettier's included,
-						formats the corpus's <code>.js</code> files as TypeScript. A real Prettier run would
-						hand <code>.js</code> to its Babel parser; which way that moves Prettier's time is
-						unmeasured.
+						Every tool gets a synthetic filename, so the corpus's <code>.js</code> files are
+						formatted as TypeScript, Prettier's included (a real Prettier run would use its Babel
+						parser).
 					</li>
 					<li>
-						Oxfmt formats TypeScript, JS, and CSS with its own native engine but delegates Svelte to
-						its bundled Prettier and
-						<a href="https://github.com/sveltejs/prettier-plugin-svelte">prettier-plugin-svelte</a>:
-						only the embedded <code>&lt;script&gt;</code> reaches its native engine, while the
-						markup, its expressions, and the <code>&lt;style&gt;</code> are that Prettier's.
+						Oxfmt formats Svelte through its bundled Prettier and
+						<a href="https://github.com/sveltejs/prettier-plugin-svelte">prettier-plugin-svelte</a>;
+						only the <code>&lt;script&gt;</code> reaches its native engine.
 					</li>
 					<li>
-						Biome formats Svelte inside its HTML formatter, which parses Svelte's own syntax and
-						reprints the markup, the template's expressions, and the script and style. That path is
-						still experimental, so its Svelte row runs with
-						<code>html.experimentalFullSupportEnabled</code>. Its rows also carry two costs beyond
-						formatting: <code>formatContent</code>, the only format entry point in its in-process
-						API (<code>@biomejs/js-api</code>), opens the file in its workspace, pulls syntax
-						diagnostics, and closes it on every call; and since that workspace frees no memory, the
-						harness swaps in a fresh wasm instance before every TypeScript and Svelte sweep (every
-						few on CSS), at a few percent of each sweep. There's no native Biome entry: that API
-						runs only on Biome's wasm builds, and the native engine ships only as the
-						<code>biome</code> CLI, which the
-						<a href="#{docs_slugify(CLI_SECTION_TITLE)}">CLI section</a> times.
+						Biome formats Svelte with its experimental HTML formatter, enabled for this row. Its
+						only in-process format call, <code>formatContent</code>, also opens the file, checks its
+						syntax and closes it on every call, and its native engine ships only as the CLI, which
+						the <a href="#{docs_slugify(CLI_SECTION_TITLE)}">CLI section</a> times.
 					</li>
 					<li>
-						The dprint entry is
-						<a href="https://dprint.dev/plugins/typescript/">dprint-plugin-typescript</a>, the
-						engine <code>deno fmt</code> runs for TypeScript and JS, loaded in-process as its wasm
-						plugin. It formats only TypeScript and JS, JSX included, so its CSS slot goes to
-						<a href="https://github.com/g-plane/malva">Malva</a>, a third-party CSS plugin for the
-						same host, and its Svelte slot to markup_fmt (next).
+						dprint is <a href="https://dprint.dev/plugins/typescript/">dprint-plugin-typescript</a>
+						(the engine behind <code>deno fmt</code>) as wasm; its CSS slot is
+						<a href="https://github.com/g-plane/malva">Malva</a>, another plugin for the same host.
 					</li>
 					<li>
-						<a href="https://github.com/g-plane/markup_fmt">markup_fmt</a>, Malva's author's markup
-						plugin for the same host, formats Svelte, handing each component's script, style, and
-						template expressions to the dprint and Malva plugins. It isn't timed: it rejects valid
-						Svelte this corpus holds, chiefly a quoted <code>style</code> attribute whose value
-						isn't a declaration list (a map component's <code>style</code> prop holding a URL, which
-						it parses as CSS) and some inline arrow-function event handlers. Every file a timed row
-						rejects leaves every row's timed set, so timing it would drop whole example and docs
-						pages from every Svelte number on this page. The harness checks its coverage instead.
+						<a href="https://github.com/g-plane/markup_fmt">markup_fmt</a> isn't timed: it rejects
+						valid Svelte in this corpus, and a file any row rejects leaves every row's set.
 					</li>
 					<li>
-						<a href="https://github.com/baseballyama/rsvelte" rel="external">rsvelte-fmt</a>, the
-						other Rust-native Svelte formatter here, is grayed out in the Svelte group: the harness
-						runs it over every Svelte file to check coverage but doesn't time it, since it ships no
-						in-process API and a process per file would measure spawn rather than formatting.
-						{#if cli_svelte_timed}
-							The <a href="#{docs_slugify(CLI_SECTION_TITLE)}">CLI section</a> times it.
+						<a href="https://github.com/baseballyama/rsvelte" rel="external">rsvelte-fmt</a> has no
+						in-process API, so it isn't timed here{#if cli_svelte_timed}
+							; the <a href="#{docs_slugify(CLI_SECTION_TITLE)}">CLI section</a> times it
 						{:else if cli_svelte?.aborted}
-							Its run in the <a href="#{docs_slugify(CLI_SECTION_TITLE)}">CLI section</a> is
-							currently aborted rather than timed.
-						{/if}
+							; its run in the <a href="#{docs_slugify(CLI_SECTION_TITLE)}">CLI section</a> is
+							currently aborted
+						{/if}.
 					</li>
 				</ul>
 			</aside>
@@ -437,10 +405,10 @@
 			<p>
 				The parsers here don't return the same output, so each ratio compares different amounts of
 				work. They differ in how much position data each node carries (offsets only, or
-				<code>loc</code> too), in how finely they break down CSS (<code>parseCss</code> and PostCSS
-				keep more of it coarse than tsv does), and in what they collect beyond the tree (Oxc also
-				gathers comments and module records). Each tool is compared against tsv's closest output,
-				and the notes cover what still differs.
+				<code>loc</code> too), in how finely they break down CSS (PostCSS keeps selectors as
+				unparsed strings), and in what they collect beyond the tree (Oxc also gathers comments and
+				module records). Each tool is compared against tsv's closest output, and the notes cover
+				what still differs.
 			</p>
 			{@render unstable_aside(unstable_parse)}
 			<p>
@@ -468,9 +436,7 @@
 				<li>
 					<code>internal</code> builds tsv's AST in Rust and stops: no serialization, nothing
 					materialized in JS. These entries show raw engine speed. Their gap to the default entries
-					is what writing and decoding the tape costs tsv, not a cross-tool comparison. The shipped
-					native addon has no such entry point, so only <code>tsv-wasm internal</code> is charted; a
-					native one is timed only under Deno's FFI, where no Node baseline anchors it.
+					is what writing and decoding the tape costs tsv, not a cross-tool comparison.
 				</li>
 			</ul>
 			<p>
@@ -493,16 +459,8 @@
 				<p>Notes:</p>
 				<ul>
 					<li>
-						The CSS corpus is the page's weakest sample (see
-						<a href="#{docs_slugify(CORPUS_SECTION_TITLE)}">Corpus</a>), so its ratios are the least
-						representative.
-					</li>
-					<li>
-						Biome is grayed out across all three parse groups: its in-process API exposes no parse
-						call, and the wasm workspace beneath it returns the syntax tree only as strings, not an
-						AST to materialize and time. oxc-parser and swc are grayed out in the CSS group: Oxc
-						formats CSS (in Oxfmt) and swc ships CSS tooling (<code>@swc/css</code>, which minifies
-						and transforms), but neither ships a CSS parse binding.
+						Biome is grayed out in every parse group: its API returns the syntax tree only as
+						strings. Oxc and swc are grayed out in CSS: neither ships a CSS parse binding.
 					</li>
 					<li>
 						oxc-parser's wasm row runs an older release than its native row, so the wasm-vs-wasm
@@ -510,16 +468,10 @@
 						<a href="#{docs_slugify(DETAILS_SECTION_TITLE)}">{DETAILS_SECTION_TITLE}</a>).
 					</li>
 					<li>
-						rsvelte's parser hands JS a JSON string the caller <code>JSON.parse</code>s (tsv hands a
-						binary tape), and delivers Svelte's own AST: <code>loc</code> on the acorn-parsed nodes
-						plus <code>name_loc</code>. So <code>rsvelte-parse</code> compares against the
-						<code>+locations</code> entries, whose <code>loc</code> on every node is a superset of
-						it, rather than the span-only default. Its second entry passes rsvelte's own
-						<code>skipExpressionLoc</code>, which drops <code>loc</code> from every JS node but
-						keeps <code>name_loc</code> and the comments' <code>loc</code>, so it sits near tsv's
-						span-only output without matching it. rsvelte also has <code>parseEnvelope</code>, a
-						binary path that skips the JSON, untimed here since it drops the
-						<code>leadingComments</code> that <code>parse</code> returns.
+						rsvelte returns Svelte's own AST (<code>loc</code> on JS nodes, plus
+						<code>name_loc</code>) as JSON, so it compares against <code>+locations</code>. Its
+						second row passes <code>skipExpressionLoc</code>, rsvelte's lighter output, which still
+						isn't tsv's span-only one.
 						{#if rsvelte_svelte_target && rsvelte_svelte_target !== svelte_version}
 							Its addon targets its own upstream Svelte, {rsvelte_svelte_target}, a release apart
 							from the {svelte_version} the svelte/compiler row runs (both are listed under
@@ -527,10 +479,8 @@
 						{/if}
 					</li>
 					<li>
-						PostCSS is the base of Prettier's CSS parse, so it's the parse-side counterpart of the
-						Prettier format entry; none of the Rust CSS tools here exposes a parse call. Its payload
-						doesn't match tsv's: it keeps selectors as strings where <code>parseCss</code> and tsv
-						parse them.
+						PostCSS is the parser behind Prettier's CSS formatting. It keeps selectors as strings,
+						so its output is coarser than tsv's or <code>parseCss</code>'s.
 					</li>
 				</ul>
 			</aside>
@@ -553,11 +503,10 @@
 			</p>
 			<aside>
 				<p>
-					The <code>internal</code> rows cross the binding boundary but materialize nothing on the
-					JS side, so a delta there is the boundary, each engine's hand-off of the source string
-					into it, and for the wasm rows each engine's wasm compiler. The parse rows that
-					materialize a tree add each engine's run of tsv's tape decoder on top, and the
-					<code>+locations</code> rows the JS walk that rebuilds <code>loc</code>.
+					A delta on an <code>internal</code> row is the binding boundary and, for wasm, each
+					engine's wasm compiler. The rows that build a tree add each engine's run of tsv's tape
+					decoder, which is plain JS: Bun trails Node slightly on them because V8 runs the decoder a
+					little faster.
 				</p>
 			</aside>
 			<BenchmarksCrossRuntime report={benchmarks_cross_runtime_json} />
@@ -590,37 +539,17 @@
 				</p>
 			{/if}
 			<p>
-				Each row is timed in {format_count_maybe(sweeps.passes)} passes, and each pass runs until it
-				has both a few seconds of sweeps and at least {format_count_maybe(sweeps.floor)} sweeps, so
-				the slow rows stop at that floor in every pass. After outlier cleaning, rows keep from
-				{format_count_maybe(sweeps.sample_size_min)} to {format_count_maybe(sweeps.sample_size_max)}
-				timings across their passes. A steady reading over a few dozen sweeps is thinner evidence
-				than one over hundreds, so the harness's check for unstable rows proves less for the slow
-				rows, those that ran fewer than twice the floor's sweeps. Prettier, every format chart's
-				default anchor, is among them in each format group:
+				Each row is timed in {format_count_maybe(sweeps.passes)} passes, each running until it has a
+				few seconds of sweeps and at least {format_count_maybe(sweeps.floor)} of them. Rows that run
+				fewer than twice that floor, Prettier in every format group, rest on a few dozen timings, so
+				the check for unstable rows proves less for them.
 			</p>
-			<ul>
-				{#each slow_row_groups as slow (slow.group)}
-					{@const { operation, language } = parse_group_key(slow.group)}
-					<li>
-						{format_group_label(operation, language)}:
-						{#if slow.every}
-							every row
-						{:else}
-							{#each slow.names as name, i (name)}
-								<span><code>{name}</code>{i < slow.names.length - 1 ? ', ' : ''}</span>
-							{/each}
-						{/if}
-					</li>
-				{/each}
-			</ul>
 			<p>
 				Every pass of every row runs in a fresh process that loads that row's tool and nothing else,
 				so no tool's code, garbage, or warmed-up state is shared with the next. Each pass takes a
-				group's rows in a different order (forward, reversed, then rotated), so no row always runs
-				right after the same one, and a row's number is the average of its passes. What no process
-				boundary removes is the machine: nothing pins the process to a core or holds the laptop
-				CPU's clock steady. Two fresh processes of the same row sat
+				group's rows in a different order, and a row's number is the average of its passes. What no
+				process boundary removes is the machine: nothing pins the process to a core or holds the
+				laptop CPU's clock steady. Two fresh processes of the same row sat
 				{format_share_ceil(process_noise?.median)} apart at the median and
 				{format_share_ceil(process_noise?.p95)} at the 95th percentile in this run, so a ratio
 				inside that isn't a difference the run measured. A row whose passes sat

@@ -107,7 +107,7 @@ export const TOOL_SUPPORT: ReadonlyArray<ToolSupport> = [
 			scss: { format: true },
 			svelte: { format: 'prettier' }
 		},
-		other: 'JSON, TOML, YAML, GraphQL, Markdown; MDX, HTML, Vue, … via Prettier',
+		other: 'JSON, TOML, YAML, GraphQL, Markdown, HTML, Vue, …; Astro, MDX, Handlebars via Prettier',
 		rows: { parse: ['oxc-parser', 'oxc-parser-raw', 'oxc-parser-wasm'], format: ['oxfmt'] },
 		cli_labels: ['oxfmt']
 	},
