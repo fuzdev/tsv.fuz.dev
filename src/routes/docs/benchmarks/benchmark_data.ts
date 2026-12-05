@@ -375,10 +375,10 @@ export interface BaselineVersions {
 	// two can differ.
 	oxc_parser_wasm?: string;
 	oxfmt?: string;
-	// `yuku-parser` (N-API) and `@yuku-core/wasm` — one Zig engine behind two
-	// bindings, versioned in lockstep upstream.
-	yuku_parser?: string;
-	yuku_parser_wasm?: string;
+	// `yuku` (its default core, the N-API addon) and `@yuku-toolchain/wasm` (the wasm
+	// core as a file) — one Zig engine as two cores, released together upstream.
+	yuku?: string;
+	yuku_wasm?: string;
 	biome?: string;
 	// `@dprint/typescript` — the plugin version (the host `@dprint/formatter` is
 	// just the wasm loader).
@@ -431,9 +431,9 @@ export interface BinarySize {
 export type ImplementationCategory =
 	| 'canonical'
 	| 'tsv_native'
-	| 'tsv_native_json'
+	| 'tsv_native_tree'
 	| 'tsv_wasm'
-	| 'tsv_wasm_json'
+	| 'tsv_wasm_tree'
 	| 'biome'
 	| 'dprint'
 	| 'oxc'
@@ -487,13 +487,13 @@ const CATEGORY_BY_NAME: Record<string, ImplementationCategory> = {
 	'acorn-typescript': 'canonical',
 	// `tsv` / `tsv-wasm` name the format rows and the default parse rows alike, so
 	// these are their format-group hues — `categorize_row` moves a parse group's onto
-	// the json ones
+	// the tree ones
 	tsv: 'tsv_native',
-	'tsv+locations': 'tsv_native_json',
+	'tsv+locations': 'tsv_native_tree',
 	// Deno's FFI only (the shipped N-API addon has no internal export)
 	'tsv-internal': 'tsv_native',
 	'tsv-wasm': 'tsv_wasm',
-	'tsv-wasm+locations': 'tsv_wasm_json',
+	'tsv-wasm+locations': 'tsv_wasm_tree',
 	'tsv-wasm-internal': 'tsv_wasm',
 	'biome-wasm': 'biome',
 	'dprint-wasm': 'dprint',
@@ -515,21 +515,21 @@ const CATEGORY_BY_NAME: Record<string, ImplementationCategory> = {
 	'rsvelte-parse': 'rsvelte',
 	'rsvelte-parse-skip-expr-loc': 'rsvelte',
 	swc: 'swc',
-	'yuku-parser': 'yuku',
-	'yuku-parser-wasm': 'yuku'
+	yuku: 'yuku',
+	'yuku-wasm': 'yuku'
 };
 
 /**
  * A row's hue. A name identifies a row only together with its group: tsv's default
  * parse rows share the format rows' bare names (`tsv`, `tsv-wasm`) but hand JS a
  * materialized tree (decoded from the tape), so in a parse group every tsv row but
- * the `-internal` ones takes the `_json` hue.
+ * the `-internal` ones takes the `_tree` hue.
  */
 export const categorize_row = (group: string, name: string): ImplementationCategory => {
 	const category = CATEGORY_BY_NAME[name] ?? 'oxc';
 	if (parse_group_key(group).operation !== 'parse' || name.endsWith('-internal')) return category;
-	if (category === 'tsv_native') return 'tsv_native_json';
-	if (category === 'tsv_wasm') return 'tsv_wasm_json';
+	if (category === 'tsv_native') return 'tsv_native_tree';
+	if (category === 'tsv_wasm') return 'tsv_wasm_tree';
 	return category;
 };
 
@@ -585,7 +585,7 @@ const TSV_RANK_BASE = Object.keys(CROSS_TOOL_RANK).length;
 const speed_entry_rank = (entry: BenchmarkDisplayEntry): number => {
 	const rank = CROSS_TOOL_RANK[entry.category];
 	if (rank !== undefined) return rank;
-	if (entry.category === 'tsv_native_json' || entry.category === 'tsv_wasm_json') {
+	if (entry.category === 'tsv_native_tree' || entry.category === 'tsv_wasm_tree') {
 		// tsv's materialized trees: the span-only default, then `+locations`
 		return entry.name.endsWith('+locations') ? TSV_RANK_BASE + 1 : TSV_RANK_BASE;
 	}
@@ -647,7 +647,7 @@ export interface ParseScopeGap {
  * - swc ships CSS tooling (`@swc/css`), but only `minify`/`transform`, and parses
  *   no Svelte.
  *
- * Nothing narrower is mirrored: not `yuku-parser`, TypeScript/JS-only by design,
+ * Nothing narrower is mirrored: not `yuku`, TypeScript/JS-only by design,
  * and no formatter into a format group it never claimed (`@dprint/typescript` into
  * Svelte) — an empty slot there would invent a shortfall against a promise the tool
  * never made.

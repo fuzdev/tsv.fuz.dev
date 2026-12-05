@@ -217,7 +217,6 @@ const HYPHENATED_NAMES = [
 	'acorn-typescript',
 	'oxc-parser',
 	'rsvelte-fmt',
-	'yuku-parser',
 	'tsv-wasm',
 	'tsv-format-wasm',
 	'tsv-parse-wasm'
@@ -246,8 +245,8 @@ const LABEL_OVERRIDES: Record<string, string> = {
 	'malva-wasm': 'malva (wasm)',
 	'markup-fmt-wasm': 'markup_fmt (wasm)',
 	'oxc-parser-wasm': 'oxc-parser (wasm)',
-	'yuku-parser': 'yuku-parser (node napi)',
-	'yuku-parser-wasm': 'yuku-parser (wasm)',
+	yuku: 'yuku (node napi)',
+	'yuku-wasm': 'yuku (wasm)',
 	swc: 'swc (node napi)',
 	// both rsvelte parse rows are the same N-API addon, distinguished by the option
 	// the second one passes — kept in the label, since that option IS the row
@@ -286,8 +285,8 @@ export const VERSION_LABELS: Record<string, string> = {
 	rsvelte_fmt: '@rsvelte/fmt',
 	// the oxc-parser wasm row's binding, its own scoped package
 	oxc_parser_wasm: '@oxc-parser/binding-wasm32-wasi',
-	// the wasm binding is its own scoped package, not a hyphenated suffix
-	yuku_parser_wasm: '@yuku-core/wasm',
+	// the wasm core is its own scoped package, not a hyphenated suffix
+	yuku_wasm: '@yuku-toolchain/wasm',
 	malva: 'dprint-plugin-malva',
 	// the wasm engine's release line, not `@biomejs/js-api`'s separate one
 	biome: '@biomejs/wasm-bundler',
@@ -349,11 +348,11 @@ export const category_color = (category: ImplementationCategory): string => {
 			return 'var(--palette_h_40)';
 		case 'tsv_native':
 			return 'var(--palette_g_40)';
-		case 'tsv_native_json':
+		case 'tsv_native_tree':
 			return 'var(--palette_e_40)';
 		case 'tsv_wasm':
 			return 'var(--palette_d_40)';
-		case 'tsv_wasm_json':
+		case 'tsv_wasm_tree':
 			return 'var(--palette_f_40)';
 		case 'biome':
 			return 'var(--palette_a_40)';

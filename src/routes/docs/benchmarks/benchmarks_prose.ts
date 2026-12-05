@@ -26,7 +26,7 @@ export const IN_PROCESS_PAIRS = {
 	format_css_wasm_vs_prettier: ['format/css', 'prettier', 'tsv-wasm'],
 	format_css_vs_biome: ['format/css', 'biome-wasm', 'tsv-wasm'],
 	// the parse comparisons by payload: tsv's default span-only wire against the
-	// span-only ASTs (oxc-parser, yuku-parser, Svelte's `parseCss`) and PostCSS, and
+	// span-only ASTs (oxc-parser, yuku, Svelte's `parseCss`) and PostCSS, and
 	// `+locations` against the parsers that carry a `loc` (acorn-typescript, Svelte's)
 	parse_ts_vs_oxc: ['parse/typescript', 'oxc-parser', 'tsv'],
 	// the drop-in comparison: `{locations: true}` returns acorn's shape, `loc` included
@@ -34,9 +34,10 @@ export const IN_PROCESS_PAIRS = {
 	// "at ~Nx the default's time" — what `{locations: true}` costs over the span-only wire
 	parse_ts_loc_cost: ['parse/typescript', 'tsv+locations', 'tsv'],
 	// tsv's default wire against the other span-only trees handed to JS without JSON:
-	// oxc-parser's raw transfer and yuku-parser, both a binary buffer and a decoder
+	// oxc-parser's raw transfer and yuku, both a binary buffer and a decoder — yuku
+	// the one ahead of tsv, so its sentence reads the other way
 	parse_ts_vs_oxc_raw: ['parse/typescript', 'oxc-parser-raw', 'tsv'],
-	parse_ts_vs_yuku: ['parse/typescript', 'yuku-parser', 'tsv'],
+	parse_ts_yuku_vs_tsv: ['parse/typescript', 'tsv', 'yuku'],
 	parse_svelte_vs_compiler: ['parse/svelte', 'svelte/compiler', 'tsv+locations'],
 	parse_svelte_default_vs_compiler: ['parse/svelte', 'svelte/compiler', 'tsv'],
 	parse_svelte_vs_rsvelte: ['parse/svelte', 'rsvelte-parse', 'tsv+locations'],
@@ -63,4 +64,8 @@ export const UNRENDERED_PAIRS: ReadonlySet<InProcessPairKey> = new Set([
  * unstable without one, so a refresh that destabilizes a row prompts a slot here and
  * in the copy.
  */
-export const INSTABILITY_NOTED: ReadonlySet<InProcessPairKey> = new Set(['parse_ts_vs_oxc_raw']);
+export const INSTABILITY_NOTED: ReadonlySet<InProcessPairKey> = new Set([
+	'parse_ts_vs_oxc_raw',
+	'parse_svelte_vs_compiler',
+	'parse_svelte_vs_rsvelte'
+]);

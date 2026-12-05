@@ -13,7 +13,7 @@ import {
 // `COMBINED_SCHEMA_VERSION`. Exact rather than a floor, so `npm run
 // update-benchmarks` pulling a newer shape fails here until
 // `benchmark_cross_runtime.ts` mirrors the new fields and this is re-pinned.
-const COMBINED_VERSION = 21;
+const COMBINED_VERSION = 22;
 
 // Shape gate for the committed cross-runtime `benchmarks_cross_runtime.json` (the
 // bench composer's combined `report.json`) — a different, slimmer shape than the

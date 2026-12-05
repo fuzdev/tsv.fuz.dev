@@ -38,17 +38,14 @@ export interface ConformanceGroup {
  *
  * Which binding stands in is therefore arbitrary — except for oxc, whose wasm
  * binding is pinned to an older release, so only the native row is the current
- * engine; and yuku, where the conformance report carries the wasm row alone: its
- * native binding crashes the host process on this corpus's escaped-identifier
- * tests, so tsv's harness omits that row there. Keying on `yuku-parser` would
- * silently drop the engine.
+ * engine.
  */
 export const CONFORMANCE_ENGINE_NAMES: Record<string, string> = {
 	'svelte/compiler': 'svelte/compiler',
 	'acorn-typescript': 'acorn-typescript',
 	tsv: 'tsv',
 	'oxc-parser': 'oxc-parser',
-	'yuku-parser-wasm': 'yuku-parser',
+	yuku: 'yuku',
 	// rsvelte's two parse rows are one engine under two options, so only the
 	// default-wire one stands in — the option changes the payload, never the
 	// verdict.
@@ -63,12 +60,10 @@ export const CONFORMANCE_ENGINE_NAMES: Record<string, string> = {
 
 /**
  * Qualifiers rendered beside an engine's name, keyed by report entry name. The
- * table is per engine and says nothing about bindings — so a note here is for
- * the one case where WHICH binding stands in is worth saying.
+ * table is per engine, so a note here says what the bare name can't: which
+ * binding or release stands in, when that is worth saying.
  */
 const CONFORMANCE_ROW_NOTES: Record<string, string> = {
-	// the native binding segfaults on this corpus, spelled out in the page's notes
-	'yuku-parser-wasm': 'wasm',
 	// TypeScript 6, the last JavaScript release; from 7.0 the `typescript` name is the Go port,
 	// whose JS API is still `unstable/*`. Spelled out in the page's notes; dropped when the row
 	// moves to 7.
@@ -87,7 +82,7 @@ export const CONFORMANCE_ENGINE_VERSIONS: Record<string, Array<keyof BaselineVer
 	'svelte/compiler': ['svelte'],
 	'acorn-typescript': ['acorn', 'acorn_ts'],
 	'oxc-parser': ['oxc_parser'],
-	'yuku-parser': ['yuku_parser_wasm'],
+	yuku: ['yuku'],
 	rsvelte: ['rsvelte_parse', 'rsvelte_parse_svelte_target'],
 	swc: ['swc'],
 	tsc: ['tsc'],

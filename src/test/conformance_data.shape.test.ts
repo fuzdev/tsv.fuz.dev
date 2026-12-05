@@ -90,8 +90,8 @@ describe('conformance.json shape', () => {
 
 	test('every engine the report carries reaches a coverage row', () => {
 		// The rows are keyed by ONE entry name per engine (`CONFORMANCE_ENGINE_NAMES`),
-		// so a harness that renames or re-picks a binding — yuku's native row
-		// returning, oxc's wasi pin rejoining — would drop an engine from the table
+		// so a harness that renames or re-picks a binding — oxc's wasi pin
+		// rejoining — would drop an engine from the table
 		// without a type error. Fold each entry to its engine by stripping the
 		// binding/materialization/transfer suffixes and hold the row count to that set.
 		const to_engine = (name: string) => name.replace(/-(wasm|internal|skip-expr-loc|raw)/g, '');
@@ -110,18 +110,15 @@ describe('conformance.json shape', () => {
 		}
 	});
 
-	test('yuku reaches the typescript coverage group through its wasm binding', () => {
-		// The conformance report carries no yuku native row — that binding crashes the
-		// host process on this corpus, so tsv's harness omits it — and the page's note
-		// about it is unconditional. If the row name ever changes, the engine would
-		// silently vanish from the table instead of failing here.
+	test('yuku reaches the typescript coverage group through its native row', () => {
+		// The engine is keyed on the native `yuku` row, so a report that drops it — as
+		// tsv's harness once did, when that binding crashed on this corpus — must fail
+		// here rather than silently vanish the engine from the table.
 		const groups = derive_conformance_groups(conformance_json);
 		const ts = groups.find((g) => g.language === 'typescript');
-		const yuku = ts?.rows.find((r) => r.name === 'yuku-parser');
-		assert.ok(yuku, 'typescript coverage must carry a yuku-parser row');
-		// the row's own qualifier, so the table says which binding without the
-		// reader having to reach the note below it
-		assert.strictEqual(yuku.note, 'wasm');
+		const yuku = ts?.rows.find((r) => r.name === 'yuku');
+		assert.ok(yuku, 'typescript coverage must carry a yuku row');
+		assert.isUndefined(yuku.note, 'the native row stands in, so no binding qualifier');
 	});
 
 	test('tsc reaches the typescript coverage group, and only it', () => {
@@ -217,6 +214,7 @@ describe('conformance matrices over the committed report', () => {
 			'tsv-wasm-internal',
 			'oxc-parser-wasm',
 			'oxc-parser-raw',
+			'yuku-wasm',
 			'rsvelte-parse-skip-expr-loc'
 		]);
 		const by_source = conformance_json.rejection_by_source;

@@ -178,10 +178,10 @@ export const TOOL_SUPPORT: ReadonlyArray<ToolSupport> = [
 		rows: {}
 	},
 	{
-		name: 'yuku-parser',
+		name: 'yuku',
 		url: 'https://yuku.fyi/',
 		languages: { typescript: { parse: true }, jsx: { parse: true } },
-		rows: { parse: ['yuku-parser', 'yuku-parser-wasm'] }
+		rows: { parse: ['yuku', 'yuku-wasm'] }
 	},
 	{
 		name: 'swc',

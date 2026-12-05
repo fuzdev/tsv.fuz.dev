@@ -49,9 +49,9 @@
 				<li>
 					Biome's build carries its whole toolchain: parsers, formatters, and linters across the
 					languages it supports, plus assists like import sorting, GritQL search and plugins, and a
-					module graph. yuku-parser parses TypeScript, JS, JSX, and TSX only, where tsv's parse-only
-					build beside it carries Svelte and CSS parsers too. Oxfmt ships no wasm build, hence its
-					grayed-out slot under Formatter.
+					module graph. yuku parses TypeScript, JS, JSX, and TSX only, and each of its builds also
+					carries its analyzer and printer, where tsv's parse-only build beside it carries Svelte
+					and CSS parsers too. Oxfmt ships no wasm build, hence its grayed-out slot under Formatter.
 				</li>
 			</ul>
 		</aside>

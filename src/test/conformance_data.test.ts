@@ -20,7 +20,7 @@ describe('derive_conformance_groups', () => {
 			create_baseline({
 				entries: [
 					coverage('tsv', 'parse/typescript', 90, 100),
-					coverage('yuku-parser-wasm', 'parse/typescript', 95, 100),
+					coverage('tsc', 'parse/typescript', 95, 100),
 					// a second binding of an engine, a format row, and a row without counts all drop
 					coverage('tsv-wasm', 'parse/typescript', 90, 100),
 					coverage('prettier', 'format/typescript', 100, 100),
@@ -35,11 +35,11 @@ describe('derive_conformance_groups', () => {
 		assert.deepEqual(
 			group.rows.map((r) => [r.name, r.coverage_fraction]),
 			[
-				['yuku-parser', 0.95],
+				['tsc', 0.95],
 				['tsv', 0.9]
 			]
 		);
-		assert.strictEqual(group.rows[0]?.note, 'wasm');
+		assert.strictEqual(group.rows[0]?.note, 'TypeScript 6');
 	});
 
 	test('an empty corpus is zero coverage, not NaN', () => {

@@ -258,7 +258,7 @@ describe('benchmarks.json shape', () => {
 		}
 	});
 
-	test('format/parse rows follow the fixed canonical → biome → dprint → oxc → postcss → rsvelte → swc → yuku → json → internal order', () => {
+	test('format/parse rows follow the fixed canonical → biome → dprint → oxc → postcss → rsvelte → swc → yuku → tree → internal order', () => {
 		// independently mirrors the requested row order (`speed_entry_rank`) so a
 		// regression in the derivation's comparator fails here
 		const tier = (name: string, category: string): number => {
@@ -270,7 +270,7 @@ describe('benchmarks.json shape', () => {
 			if (category === 'rsvelte') return 5;
 			if (category === 'swc') return 6;
 			if (category === 'yuku') return 7;
-			if (category.endsWith('_json')) return name.endsWith('+locations') ? 9 : 8; // tsv json: span-only, then `+locations`
+			if (category.endsWith('_tree')) return name.endsWith('+locations') ? 9 : 8; // tsv tree: span-only, then `+locations`
 			return 10; // tsv's engine rows (`tsv`/`tsv-wasm` formatting, `-internal`)
 		};
 		for (const group of derive_benchmark_groups(benchmarks_json)) {

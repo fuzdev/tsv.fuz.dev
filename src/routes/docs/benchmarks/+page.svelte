@@ -154,7 +154,7 @@
 	const parse_ts_loc_cost = speedup('parse_ts_loc_cost');
 	// tsv's default wire against the trees handed to JS as a binary buffer, like tsv's tape
 	const parse_ts_vs_oxc_raw = speedup('parse_ts_vs_oxc_raw');
-	const parse_ts_vs_yuku = speedup('parse_ts_vs_yuku');
+	const parse_ts_yuku_vs_tsv = speedup('parse_ts_yuku_vs_tsv');
 	// Svelte pairs `{locations: true}`, whose `loc` is a superset of Svelte's own, with
 	// the parsers that carry one (Svelte's, and rsvelte's, which emits the same wire);
 	// CSS pairs the default wire with `parseCss`, which emits no `loc` either.
@@ -241,10 +241,9 @@
 				This page compares tsv to Prettier and the JS parsers it can replace (Svelte's and
 				acorn-typescript), and to Oxc and Biome, similar tools with more features, configurable
 				styles, and wider language support, and, as a CLI only, Bun's built-in formatter
-				(<code>bun fmt</code>). It also measures rsvelte, yuku-parser, swc, dprint, Malva,
-				markup_fmt, and PostCSS;
-				<a href="#{docs_slugify(LANGUAGE_SECTION_TITLE)}">{LANGUAGE_SECTION_TITLE}</a> lays out what
-				each parses and formats.
+				(<code>bun fmt</code>). It also measures rsvelte, yuku, swc, dprint, Malva, markup_fmt, and
+				PostCSS; <a href="#{docs_slugify(LANGUAGE_SECTION_TITLE)}">{LANGUAGE_SECTION_TITLE}</a> lays
+				out what each parses and formats.
 			</p>
 		</section>
 
@@ -282,10 +281,10 @@
 				</li>
 				<li>
 					Parsing TypeScript to its default span-only AST (offsets only, like Oxc's), tsv is
-					natively ~{parse_ts_vs_oxc} faster than oxc-parser's default JSON transfer,
+					natively ~{parse_ts_vs_oxc} faster than oxc-parser's default JSON transfer and
 					~{parse_ts_vs_oxc_raw} faster than its raw
-					transfer{instability_note('parse_ts_vs_oxc_raw')}, and ~{parse_ts_vs_yuku} faster than
-					yuku-parser (see
+					transfer{instability_note('parse_ts_vs_oxc_raw')}; yuku parses ~{parse_ts_yuku_vs_tsv}
+					faster than tsv (see
 					<a href="#{docs_slugify(PARSE_SECTION_TITLE)}">{PARSE_SECTION_TITLE}</a>). With
 					<code>{'{locations: true}'}</code>, which adds acorn's per-node line/column
 					<code>loc</code>, it is ~{parse_ts_vs_acorn} faster than acorn-typescript, the parser it
@@ -294,7 +293,8 @@
 				<li>
 					Parsing Svelte with <code>{'{locations: true}'}</code>, whose <code>loc</code> is a
 					superset of Svelte's own, tsv is ~{parse_svelte_vs_compiler} faster than svelte/compiler
-					(JS) and ~{parse_svelte_vs_rsvelte} faster than rsvelte (native-vs-native); its default
+					(JS){instability_note('parse_svelte_vs_compiler')} and ~{parse_svelte_vs_rsvelte} faster
+					than rsvelte (native-vs-native){instability_note('parse_svelte_vs_rsvelte')}; its default
 					span-only AST is ~{parse_svelte_default_vs_compiler} faster than svelte/compiler.
 				</li>
 				<li>
@@ -446,11 +446,11 @@
 				does. Oxc supports it natively only, and not under Bun.
 			</p>
 			<p>
-				yuku-parser, a JS/TS parser written in Zig, emits the same span-only AST as Oxc, so it too
-				compares against tsv's default entries. It hands JS a compact binary buffer that decodes
-				into objects when its <code>program</code> is read, so the bench reads it to time the same
-				fully materialized result. swc's AST (a <code>Module</code> root with <code>span</code>
-				offsets) matches neither of tsv's outputs.
+				yuku, a JS/TS parser written in Zig, emits the same span-only AST as Oxc, so it too compares
+				against tsv's default entries. It hands JS a compact binary buffer that decodes into objects
+				when its <code>program</code> is read, so the bench reads it to time the same fully
+				materialized result. swc's AST (a <code>Module</code> root with <code>span</code> offsets)
+				matches neither of tsv's outputs.
 			</p>
 			{#each parse_groups as group (group.language)}
 				<BenchmarksGroup {group} />

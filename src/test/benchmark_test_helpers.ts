@@ -15,14 +15,14 @@ import type {
  * floor, so `npm run update-benchmarks` pulling a newer shape fails the shape tests
  * until `benchmark_data.ts` mirrors the new fields and this is re-pinned.
  */
-export const REPORT_VERSION = 26;
+export const REPORT_VERSION = 27;
 
 /**
  * `REPORT_VERSION` for the conformance copy (`conformance.json`). A separate pin
  * because the two copies come from separate runs: a field only the conformance
  * report carries moves tsv's version with no reason to re-run the perf bench.
  */
-export const CONFORMANCE_REPORT_VERSION = 26;
+export const CONFORMANCE_REPORT_VERSION = 27;
 
 /** A stable, timed `BaselineEntry`, which each test overrides the fields it reads. */
 export const create_baseline_entry = (overrides: Partial<BaselineEntry> = {}): BaselineEntry => ({

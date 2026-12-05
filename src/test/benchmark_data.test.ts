@@ -336,7 +336,7 @@ describe('derive_benchmark_groups placeholders state a scope gap only', () => {
 				entry({ name: 'svelte/compiler', group: 'parse/svelte' }),
 				entry({ name: 'svelte/compiler', group: 'parse/css' }),
 				entry({ name: 'oxc-parser', group: 'parse/typescript' }),
-				entry({ name: 'yuku-parser', group: 'parse/typescript' })
+				entry({ name: 'yuku', group: 'parse/typescript' })
 			]
 		})
 	);

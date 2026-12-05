@@ -83,8 +83,8 @@
 					<li>
 						A parser accepts a file when it reports no error, meaning it doesn't throw or return one
 						(tsv returns an <code>{'{ok: false}'}</code> result) or, for the error-recovering
-						parsers (oxc-parser, <code>tsc</code>, yuku-parser), returns no error diagnostic. The
-						dimmed <code>−n</code> beside a percentage is the number of files rejected. A dimmed
+						parsers (oxc-parser, <code>tsc</code>, yuku), returns no error diagnostic. The dimmed
+						<code>−n</code> beside a percentage is the number of files rejected. A dimmed
 						<code>100%</code> marks a parser that was used to select the source's files, so its 100%
 						is by construction, not a result: svelte/compiler on the Svelte set and <code>tsc</code>
 						on the TypeScript compiler's cases. The leading row leaves such a source out, so every
@@ -120,10 +120,6 @@
 						PostCSS leads by not parsing selectors, at-rule preludes, or values, which admits
 						preprocessor syntax, much of wpt's deliberately invalid CSS, and some valid modern CSS
 						that tsv and <code>parseCss</code> both reject.
-					</li>
-					<li>
-						yuku-parser's column is its wasm binding, since the native one segfaults on some of
-						test262's escaped-identifier tests.
 					</li>
 					<li>
 						The <code>tsc</code> column is TypeScript 6, the last release of the JavaScript

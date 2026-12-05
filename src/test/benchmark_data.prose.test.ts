@@ -203,8 +203,8 @@ describe('prose ratios resolve', () => {
 
 		for (const [group, a, b] of [
 			['parse/typescript', 'tsv', 'oxc-parser'],
-			['parse/typescript', 'tsv', 'yuku-parser'],
-			['parse/typescript', 'tsv-wasm', 'yuku-parser-wasm'],
+			['parse/typescript', 'tsv', 'yuku'],
+			['parse/typescript', 'tsv-wasm', 'yuku-wasm'],
 			// "`{locations: true}` adds acorn's per-node line/column `loc`"
 			['parse/typescript', 'tsv+locations', 'acorn-typescript'],
 			// "Svelte's own `parseCss`, whose AST tsv reproduces" — neither carries a `loc`
