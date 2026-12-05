@@ -385,15 +385,16 @@
 						markup, its expressions, and the <code>&lt;style&gt;</code> are that Prettier's.
 					</li>
 					<li>
-						Biome has no dedicated Svelte formatter: its Svelte row runs with
-						<code>html.experimentalFullSupportEnabled</code>, the experimental HTML-superset
-						pipeline that formats the markup, script, and style. Its rows also carry two costs
-						beyond formatting: <code>formatContent</code>, the only format entry point in its
-						in-process API (<code>@biomejs/js-api</code>), opens the file in its workspace, pulls
-						syntax diagnostics, and closes it on every call; and since that workspace frees no
-						memory, the harness swaps in a fresh wasm instance before every TypeScript and Svelte
-						sweep (every few on CSS), at a few percent of each sweep. There's no native Biome entry:
-						that API runs only on Biome's wasm builds, and the native engine ships only as the
+						Biome formats Svelte inside its HTML formatter, which parses Svelte's own syntax and
+						reprints the markup, the template's expressions, and the script and style. That path is
+						still experimental, so its Svelte row runs with
+						<code>html.experimentalFullSupportEnabled</code>. Its rows also carry two costs beyond
+						formatting: <code>formatContent</code>, the only format entry point in its in-process
+						API (<code>@biomejs/js-api</code>), opens the file in its workspace, pulls syntax
+						diagnostics, and closes it on every call; and since that workspace frees no memory, the
+						harness swaps in a fresh wasm instance before every TypeScript and Svelte sweep (every
+						few on CSS), at a few percent of each sweep. There's no native Biome entry: that API
+						runs only on Biome's wasm builds, and the native engine ships only as the
 						<code>biome</code> CLI, which the
 						<a href="#{docs_slugify(CLI_SECTION_TITLE)}">CLI section</a> times.
 					</li>
