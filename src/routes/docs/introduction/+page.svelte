@@ -184,13 +184,17 @@
 			<p>
 				All four packages share one API — the same function names, options, and errors, each solo
 				package carrying its part — so <code>@fuzdev/tsv</code> and <code>@fuzdev/tsv-wasm</code>
-				are drop-in swaps for each other. Both export the formatter, the parser, the type stripper,
-				and the import lister together:
+				are drop-in swaps for each other. Both export the formatter, the type stripper, and the
+				import lister from the package root, and the parser — its functions and AST types — from the
+				<code>/parse</code> subpath, so a process that only formats never loads it:
 			</p>
 			<Code lang="ts" content={usage_example} />
 			<p>The formatter alone:</p>
 			<Code lang="ts" content={format_example} />
-			<p>The parser alone:</p>
+			<p>
+				The parser alone, from the parse-only package's root (it also answers to
+				<code>/parse</code>, so the import swaps packages by name alone):
+			</p>
 			<Code lang="ts" content={parse_example} />
 			<p>
 				<code>format_typescript</code>, <code>format_css</code>, <code>parse_typescript</code>, and
@@ -201,12 +205,6 @@
 				objects in acorn's and Svelte's shapes, with bundled TS types. Their output is checked
 				against acorn-typescript's and Svelte's at corpus scale, but hasn't yet been fed through
 				Svelte's compiler end to end.
-			</p>
-			<p>
-				Each parser has a <code>_json</code> twin (<code>parse_svelte_json</code> and so on) that
-				returns the AST as a JSON string, <Code lang="ts" content={'{ok: true, json}'} inline />,
-				skipping the <code>JSON.parse</code>, for callers that pass it along rather than walk it; it
-				takes every option but <code>locations</code>.
 			</p>
 			<p>
 				The object parsers also take an acorn-style options object:
@@ -326,7 +324,7 @@
 					<Code lang="ts" content={'{locations: true}'} inline /> adds <code>loc</code> to every
 					object that has <code>start</code>/<code>end</code>, and <code>name_loc</code> to the
 					Svelte elements, attributes, and directives that carry one. It's computed in JS from the
-					offsets after the parse, so it costs nothing when off.
+					offsets as the tree is decoded, so it costs nothing when off.
 				</li>
 				<li>
 					<code>loc</code> has one definition: the line and UTF-16 column of the node's own
@@ -338,7 +336,10 @@
 				</li>
 				<li>
 					<Code lang="ts" content="reconstruct_locations(ast, source)" inline /> runs the same walk
-					over a tree you already hold, mutating it in place.
+					over a tree you already hold, mutating it in place; it appends <code>loc</code> and
+					<code>name_loc</code> as each node's last keys, where
+					<Code lang="ts" content={'{locations: true}'} inline /> places them right after
+					<code>end</code> and <code>name</code>.
 				</li>
 				<li>
 					For sparse lookups,

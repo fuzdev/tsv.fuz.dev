@@ -2,7 +2,8 @@
 // Svelte strings reads literally — inside a `.svelte` file's script block it would
 // close the block, and the `<\/script>` escape it needs there would show on the page.
 
-export const usage_example = `import { format_svelte, parse_svelte, strip_typescript, type Root } from '@fuzdev/tsv';
+export const usage_example = `import { format_svelte, strip_typescript } from '@fuzdev/tsv';
+import { parse_svelte, type Root } from '@fuzdev/tsv/parse';
 
 const formatted = format_svelte('<script>\\nconst   x=1\\n</script>');
 if (formatted.ok) console.log(formatted.code);

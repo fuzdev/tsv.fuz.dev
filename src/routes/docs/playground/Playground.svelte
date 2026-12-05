@@ -12,16 +12,19 @@
 	import { playground_example } from './playground_example.ts';
 
 	// `@fuzdev/tsv-wasm` is loaded lazily, in the browser only — a dynamic import
-	// so the ~1MB-gzipped wasm lands in its own chunk, fetched the first time this
-	// component mounts and never pulled into `/docs` or the prerendered HTML.
+	// so the wasm (over a megabyte gzipped) lands in its own chunk, fetched the first time this
+	// component mounts and never pulled into `/docs` or the prerendered HTML. The parser
+	// is the package's `/parse` subpath, over the same wasm instance, so the root's
+	// `init` and `reinstantiate` serve it too.
 	let tsv: typeof import('@fuzdev/tsv-wasm') | null = $state(null);
+	let tsv_parse: typeof import('@fuzdev/tsv-wasm/parse') | null = $state(null);
 	let load_error: string | null = $state(null);
 
 	// the editable source — starts as the deliberately-unformatted example so the
 	// formatted pane visibly cleans it up
 	let source = $state(playground_example);
 
-	const ready = $derived(tsv !== null);
+	const ready = $derived(tsv !== null && tsv_parse !== null);
 
 	// A tsv call's outcome: its string result, or its error's message.
 	type Outcome = { value: string; error: null } | { value: null; error: string };
@@ -90,8 +93,9 @@
 	// until `{locations: true}` asks for line and column on every node
 	let locations = $state(false);
 	const ast = $derived.by(() =>
-		run((t) => {
-			const result = t.parse_svelte(ast_source, { locations });
+		run(() => {
+			if (!tsv_parse) return { value: null, error: 'tsv is still loading' };
+			const result = tsv_parse.parse_svelte(ast_source, { locations });
 			return result.ok
 				? { value: JSON.stringify(result.ast, null, 2), error: null }
 				: to_outcome_error(result.error);
@@ -119,10 +123,14 @@
 		let cancelled = false;
 		void (async () => {
 			try {
-				const mod = await import('@fuzdev/tsv-wasm');
+				const [mod, parse_mod] = await Promise.all([
+					import('@fuzdev/tsv-wasm'),
+					import('@fuzdev/tsv-wasm/parse')
+				]);
 				await mod.init();
 				if (cancelled) return;
 				tsv = mod;
+				tsv_parse = parse_mod;
 			} catch (err) {
 				if (!cancelled) load_error = to_error_message(err);
 			}
