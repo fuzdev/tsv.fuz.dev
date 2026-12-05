@@ -138,8 +138,8 @@ if (parsed.ok) {
 				TypeScript)</li> <li>speed</li> <li>binary size and memory usage</li> <li>extensibility, modularity, reusability</li></ol> <p>Staying simple is an overarching goal. Feedback is welcome to help navigate these tradeoffs.</p> <p>See the <!> for measurements. Compared to Oxfmt and Biome, tsv
 			formats faster with smaller artifacts and less memory, but lacks their features,
 			extensibility, and broad language support. Parsing into JS, tsv's native addon is ahead of
-			Oxc's raw transfer and Yuku, and its WASM build runs close to Yuku's. One reason for tsv to
-			exist is to help find the performance left on the table in the Web's implementations.</p> <p>tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still
+			Oxc's raw transfer but behind Yuku, whose WASM build is also ahead of tsv's. One reason for
+			tsv to exist is to help find the performance left on the table in the Web's implementations.</p> <p>tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still
 			change. The parsers have good <!> on valid code, but negative
 			cases (rejecting invalid code) are unfinished. Reports and opinions are appreciated. See the <a href="https://github.com/fuzdev/tsv/issues">issues</a> and <a href="https://github.com/fuzdev/tsv/discussions">discussions</a>.</p> <p>AI disclosure: this codebase is LLM-generated using Claude Code. It's a high-effort project
 			that prioritizes quality.</p> <p>These docs are a work in progress. There are more design details in the <a href="https://github.com/fuzdev/tsv#design">readme</a>.</p> <!> <!> <!> <!> <!> <!></section>`);function j(e,j){r(j,!0);let M=m(`introduction`);u(e,{get tome(){return M},children:(e,r)=>{var a=A(),u=s(a);h(u,{get data(){return g},size:`var(--icon_size_xl2)`,class:`float:right ml_lg mb_lg`});var m=i(u,16),j=i(s(m));l(j,{slug:`benchmarks`}),c(),n(m);var M=i(m,2),N=i(s(M));l(N,{slug:`conformance`}),c(5),n(M);var P=i(M,6);f(P,{children:(e,r)=>{var a=w(),u=o(a);p(u,{text:`Install`});var f=i(u,8);d(f,{lang:`sh`,content:`npm i -D @fuzdev/tsv
