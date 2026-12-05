@@ -77,7 +77,7 @@ if (parsed.ok) {
 				throwing for what it finds in the source: <!> from the formatters and <!> from the parsers, whose ASTs are plain
 				objects in acorn's and Svelte's shapes, with bundled TS types. Their output is checked
 				against acorn-typescript's and Svelte's at corpus scale, but hasn't yet been fed through
-				Svelte's compiler end to end.</p> <p>The object parsers also take an acorn-style options object: <!> for per-node line and column
+				Svelte's compiler end to end.</p> <p>The parsers also take an acorn-style options object: <!> for per-node line and column
 				(below), and for TypeScript <!> (default <!>). <code>format_typescript</code> takes <code>sourceType</code> too, as do <code>strip_typescript</code> and <code>parse_imports_typescript</code>; without it, they retry as a script when the module
 				parse fails, so a legacy sloppy script needs no options.</p> <p>The second argument must be an options object, so write <!>, not <!>, which passes the array
 				index and throws.</p> <p>A source that doesn't parse returns <!> from the parsers, formatters, and type stripper alike. The <code>error</code> is a plain
@@ -90,8 +90,7 @@ if (parsed.ok) {
 				the already-compiled module.</p> <p>The packages are ESM; a CommonJS host loads them with <!>. The native package needs no
 				initialization; the wasm packages work zero-config in Node.js and Bun (sync auto-init); in
 				browsers and bundlers, call <!> once first. To
-				run a wasm package across worker threads without recompiling, hand its exported <code>wasm_module</code> to each worker, which imports the <code>/worker</code> subpath and
-				calls <!>; the <a href="https://www.npmjs.com/package/@fuzdev/tsv-format-wasm"><code>@fuzdev/tsv-format-wasm</code> readme</a> shows the pattern.</p> <p><code>IgnoreStack</code>, exported by <code>@fuzdev/tsv</code> and the format-capable wasm
+				run a wasm package across Node worker threads without recompiling, hand its exported <code>wasm_module</code> (a Node entry export) to each worker, which imports the <code>/worker</code> subpath and calls <!>; the <a href="https://www.npmjs.com/package/@fuzdev/tsv-format-wasm"><code>@fuzdev/tsv-format-wasm</code> readme</a> shows the pattern.</p> <p><code>IgnoreStack</code>, exported by <code>@fuzdev/tsv</code> and the format-capable wasm
 				packages, is the matcher and discovery policy behind <code>tsv format</code>, for tooling
 				that needs to reproduce exactly which files it touches.</p>`,1),E=e(`<!> <p><code>strip_typescript</code>, in <code>@fuzdev/tsv</code> and <code>@fuzdev/tsv-wasm</code>, blanks every type to whitespace, so the JS keeps the
 				TypeScript's lines and columns and needs no source map. TypeScript that blanking can't
@@ -138,9 +137,9 @@ if (parsed.ok) {
 			ship.</p> <p>tsv prioritizes, in order:</p> <ol><li>correctness (spec conformance for JS/CSS, planned for HTML/JSON; fidelity to Svelte and
 				TypeScript)</li> <li>speed</li> <li>binary size and memory usage</li> <li>extensibility, modularity, reusability</li></ol> <p>Staying simple is an overarching goal. Feedback is welcome to help navigate these tradeoffs.</p> <p>See the <!> for measurements. Compared to Oxfmt and Biome, tsv
 			formats faster with smaller artifacts and less memory, but lacks their features,
-			extensibility, and broad language support. Natively, tsv's parsers also hand their trees to JS
-			faster than Oxc's and Yuku's. One reason for tsv to exist is to help find the performance left
-			on the table in the Web's implementations.</p> <p>tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still
+			extensibility, and broad language support. Parsing into JS, tsv's native addon is ahead of
+			Oxc's raw transfer and Yuku, and its WASM build runs close to Yuku's. One reason for tsv to
+			exist is to help find the performance left on the table in the Web's implementations.</p> <p>tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still
 			change. The parsers have good <!> on valid code, but negative
 			cases (rejecting invalid code) are unfinished. Reports and opinions are appreciated. See the <a href="https://github.com/fuzdev/tsv/issues">issues</a> and <a href="https://github.com/fuzdev/tsv/discussions">discussions</a>.</p> <p>AI disclosure: this codebase is LLM-generated using Claude Code. It's a high-effort project
 			that prioritizes quality.</p> <p>These docs are a work in progress. There are more design details in the <a href="https://github.com/fuzdev/tsv#design">readme</a>.</p> <!> <!> <!> <!> <!> <!></section>`);function j(e,j){r(j,!0);let M=m(`introduction`);u(e,{get tome(){return M},children:(e,r)=>{var a=A(),u=s(a);h(u,{get data(){return g},size:`var(--icon_size_xl2)`,class:`float:right ml_lg mb_lg`});var m=i(u,16),j=i(s(m));l(j,{slug:`benchmarks`}),c(),n(m);var M=i(m,2),N=i(s(M));l(N,{slug:`conformance`}),c(5),n(M);var P=i(M,6);f(P,{children:(e,r)=>{var a=w(),u=o(a);p(u,{text:`Install`});var f=i(u,8);d(f,{lang:`sh`,content:`npm i -D @fuzdev/tsv
