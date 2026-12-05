@@ -79,7 +79,7 @@
 		As in the charts above, each table's ratios are relative to its highlighted row:
 		<code>{CLI_TSV_NPM_LABEL}</code> where tsv faces other tools, and the bare <code>tsv</code>
 		binary in the tsv-only table. Bun's formatter is the one row to read against the bare binary
-		instead (see the notes): hover the <code>tsv</code> row to compare against it.
+		instead (see the notes): hover or click the <code>tsv</code> row to compare against it.
 	</p>
 	<BenchmarksCli report={benchmarks_cli} />
 	<aside>

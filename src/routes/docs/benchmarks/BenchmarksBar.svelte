@@ -31,8 +31,8 @@
 		// (a parse slot's tool has no parser API; the size table's slot, no wasm
 		// build) or, on a coverage-only row, why it ran but went untimed
 		placeholder?: string;
-		// hover-to-rebaseline: the key the group's delegated `pointerover` reads off
-		// this row to adopt it as the ratio anchor. Omitted on inert placeholders,
+		// re-baselining: the key the group's delegated `pointerover` and `click` read
+		// off this row to adopt it as the ratio anchor. Omitted on inert placeholders,
 		// which publish no key and so can never become the anchor.
 		baseline_key?: string | undefined;
 		// the row every ratio in the group is currently taken against
@@ -75,7 +75,9 @@
 
 <style>
 	/* a row borrows its columns from the group's grid (`BenchmarksBaselineGroup`), so
-	 * every row's cells line up and size to the group's content */
+	 * every row's cells line up and size to the group's content. The cells sit on the
+	 * row's first line and an annotation on a second, under the bar, so a long one never
+	 * widens a column */
 	.bar-row {
 		display: grid;
 		grid-template-columns: subgrid;
@@ -85,19 +87,28 @@
 		 * highlight reads as one contiguous, full-height band per row */
 		padding: var(--space_xs);
 	}
+	/* a row that can anchor the group: hover compares against it, a click keeps it */
+	.bar-row[data-baseline-key] {
+		cursor: pointer;
+	}
 	.bar-row.disabled {
 		opacity: 0.6;
 	}
 	/* the row every ratio in the group is currently taken against — the default, or
-	 * whichever enabled row is hovered (driven in JS) — marked as the CLI tables mark
-	 * theirs */
+	 * whichever enabled row is hovered or pinned (`BaselinePointer`) — marked as the CLI
+	 * tables mark theirs */
 	.bar-row.anchor {
 		background-color: var(--ink_05);
 		box-shadow: inset var(--border_width_3) 0 0 var(--ink_50);
 	}
 	.bar-label,
+	.bar-track,
 	.bar-value,
-	.bar-annotation,
+	.bar-ratio {
+		grid-row: 1;
+	}
+	.bar-label,
+	.bar-value,
 	.bar-ratio {
 		text-align: right;
 		white-space: nowrap;
@@ -121,7 +132,8 @@
 		grid-column: value;
 	}
 	.bar-annotation {
-		grid-column: annotation;
+		grid-row: 2;
+		grid-column: track / -1;
 	}
 	.bar-ratio {
 		grid-column: ratio;
@@ -135,6 +147,14 @@
 			/* clear of the anchor's edge, which the right-aligned label never met */
 			padding-left: var(--space_xs);
 			text-align: left;
+		}
+		.bar-track,
+		.bar-value,
+		.bar-ratio {
+			grid-row: 2;
+		}
+		.bar-annotation {
+			grid-row: 3;
 		}
 	}
 </style>

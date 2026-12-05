@@ -2,9 +2,9 @@
 	import {
 		baseline_ratio_color,
 		compute_baseline_ratio,
-		to_baseline_key,
 		type BaselineRow
 	} from './benchmark_baseline.ts';
+	import { BaselinePointer } from './benchmark_baseline_pointer.svelte.ts';
 	import { format_speedup } from './benchmark_display.ts';
 	import BenchmarksBar from './BenchmarksBar.svelte';
 
@@ -23,36 +23,32 @@
 		label: string;
 	} = $props();
 
-	// the row currently acting as the baseline: the hovered row while the pointer is
-	// over an enabled row, otherwise the group default (`default_anchor`, or its first enabled row). Each
-	// group instance owns its own state, so the three groups in a section re-baseline
-	// independently.
-	let hovered_key: string | undefined = $state(undefined);
+	// the row currently acting as the baseline: the hovered row, else the last one
+	// clicked, else the group default (`default_anchor`, or its first enabled row).
+	// Each group instance owns its own state, so the groups in a section re-baseline
+	// independently. A disabled row publishes no key, so it never becomes the anchor.
+	const pointer = new BaselinePointer();
 	const default_anchor_key = $derived(
 		(rows.find((r) => !r.disabled && r.key === default_anchor) ?? rows.find((r) => !r.disabled))
 			?.key
 	);
-	const anchor_key = $derived(hovered_key ?? default_anchor_key);
+	const anchor_key = $derived(pointer.anchor(default_anchor_key));
 	const anchor_row = $derived(rows.find((r) => r.key === anchor_key));
-
-	// Hover is handled here rather than per row: the anchor is the GROUP's state, so
-	// the group is where the pointer belongs, and one delegated listener per group
-	// replaces one per row (`to_baseline_key`). A disabled row publishes no key, so
-	// it can never become the anchor.
 </script>
 
 <!-- A table to assistive tech, since the bar rows are a grid of spans rather than
 	a `<table>` (the bars want a fluid track column the table layout would fight).
-	`pointerleave` on the container restores the default anchor when the pointer
-	leaves the group entirely. The rows carry no focus path: re-baselining is a
+	Hover re-baselines, a click pins, and `pointerleave` falls back to the pin or the
+	default (`BaselinePointer`). The rows carry no focus path: re-baselining is a
 	non-essential pointer affordance over data that is fully visible regardless,
 	with the default anchor serving keyboard and no-pointer readers. -->
 <div
 	class="bar-group"
 	role="table"
 	aria-label={label}
-	onpointerover={(event) => (hovered_key = to_baseline_key(event))}
-	onpointerleave={() => (hovered_key = undefined)}
+	onpointerover={pointer.pointerover}
+	onpointerleave={pointer.pointerleave}
+	onclick={pointer.click}
 >
 	{#each rows as row (row.key)}
 		{@const ratio =
@@ -78,15 +74,18 @@
 <style>
 	/* the group is the grid and its rows are subgrids, so the columns size to the
 	 * group's content — no widths to keep in step with the labels and values. The
-	 * ratio column is the exception: its text changes on hover, so it is held at the
-	 * widest ratio `format_speedup` prints (`−123.4x`) and re-baselining shifts nothing */
+	 * ratio column is the exception: its text changes on re-baselining, so it is held at
+	 * the widest ratio `format_speedup` prints (`−123.4x`) and nothing shifts. A row's
+	 * annotation sits on a line of its own (`BenchmarksBar`), so it owns no column. */
 	.bar-group {
 		container: benchmarks-bars / inline-size;
 		display: grid;
 		grid-template-columns:
-			[label] max-content [track] minmax(0, 1fr) [value] max-content [annotation] max-content
-			[ratio] 8ch;
+			[label] max-content [track] minmax(0, 1fr) [value] max-content [ratio] 8ch;
 		column-gap: var(--space_sm);
+		/* past its narrowest layout the group scrolls in place, as the tables do
+		 * (`.benchmarks-table-scroll`), so the page body never scrolls sideways */
+		overflow-x: auto;
 		/* a div carries no flow margin, so the note under a group would sit flush against it */
 		margin-bottom: var(--space_md);
 	}

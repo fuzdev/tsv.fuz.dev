@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { plural } from '@fuzdev/fuz_util/string.ts';
 
-	import { to_baseline_key } from './benchmark_baseline.ts';
+	import { BaselinePointer } from './benchmark_baseline_pointer.svelte.ts';
 	import {
 		format_cli_corpus,
 		format_count,
@@ -24,20 +24,17 @@
 		report: BenchmarksCliReport;
 	} = $props();
 
-	// the row the pointer is over re-baselines its own table, as the format, parse,
-	// and size groups do (`to_baseline_key`); only one row is ever hovered, so one
-	// slot serves every table
-	let hovered: { scenario_key: string; label: string } | undefined = $state(undefined);
-	const to_hovered = (event: PointerEvent, scenario_key: string): typeof hovered => {
-		const label = to_baseline_key(event);
-		return label === undefined ? undefined : { scenario_key, label };
-	};
+	// each table re-baselines on its own, as the format, parse, and size groups do: the
+	// hovered row, else the last one clicked, else the default (`BaselinePointer`)
+	const pointers = $derived(
+		new Map(report.scenarios.map((scenario) => [scenario.key, new BaselinePointer()]))
+	);
 
 	// Every ratio is `anchor / row` (>1 = the row is that many times faster or lighter
 	// than the anchor; `format_speedup` prints a worse row negated, as the charts do),
 	// through the same `cli_ratio_between` the page's prose quotes. The anchor is
-	// the hovered row, else the scenario's default (`cli_default_anchor_label`: the
-	// dispatcher row facing other tools, native tsv in the tsv-only table).
+	// the hovered or pinned row, else the scenario's default (`cli_default_anchor_label`:
+	// the dispatcher row facing other tools, native tsv in the tsv-only table).
 	// `undefined` on the anchor row itself and wherever a side wasn't measured. A
 	// scenario with no tsv row has nothing to anchor on and renders no table.
 	interface Row {
@@ -48,7 +45,7 @@
 		memory_ratio: number | undefined;
 	}
 	const to_anchor_label = (scenario: CliScenario): string | undefined =>
-		hovered?.scenario_key === scenario.key ? hovered.label : cli_default_anchor_label(scenario);
+		pointers.get(scenario.key)?.anchor(cli_default_anchor_label(scenario));
 	const to_rows = (scenario: CliScenario, anchor_label: string | undefined): Array<Row> => {
 		if (anchor_label === undefined) return [];
 		return scenario.results.map((result) => {
@@ -72,6 +69,7 @@
 </script>
 
 {#each report.scenarios as scenario (scenario.key)}
+	{@const pointer = pointers.get(scenario.key)}
 	{@const anchor_label = to_anchor_label(scenario)}
 	{@const rows = to_rows(scenario, anchor_label)}
 	<div class="mb_xl5">
@@ -90,11 +88,12 @@
 							<th scope="col">RSS ratio</th>
 						</tr>
 					</thead>
-					<!-- hover re-baselines this table's ratios only, and `pointerleave` restores the
-						default anchor; no focus path, as `BenchmarksBaselineGroup` -->
+					<!-- hover re-baselines this table's ratios only and a click pins; no focus path,
+						as `BenchmarksBaselineGroup` -->
 					<tbody
-						onpointerover={(event) => (hovered = to_hovered(event, scenario.key))}
-						onpointerleave={() => (hovered = undefined)}
+						onpointerover={pointer?.pointerover}
+						onpointerleave={pointer?.pointerleave}
+						onclick={pointer?.click}
 					>
 						{#each rows as row (row.result.label)}
 							<tr class:anchor={row.is_anchor} data-baseline-key={row.result.label}>
@@ -160,11 +159,15 @@
 		font-weight: 600;
 	}
 	/* the row every ratio in the table is currently taken against — the default, or
-	   whichever row is hovered — marked as the bar groups mark theirs; a row's
+	   whichever row is hovered or pinned — marked as the bar groups mark theirs; a row's
 	   background means nothing else here, so the base `tr:hover` tint is matched to it */
 	tr.anchor,
 	tbody tr:hover {
 		background-color: var(--ink_05);
+	}
+	/* hover compares against a row, a click keeps it */
+	tbody tr {
+		cursor: pointer;
 	}
 	tr.anchor .formatter {
 		box-shadow: inset var(--border_width_3) 0 0 var(--ink_50);

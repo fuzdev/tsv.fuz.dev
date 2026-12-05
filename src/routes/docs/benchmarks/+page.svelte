@@ -345,7 +345,7 @@
 			<TomeSectionHeader text={FORMAT_SECTION_TITLE} />
 			<p>
 				Each chart's ratios are relative to its highlighted row, and a negative ratio means that
-				many times worse. Hover another row to compare against it instead.
+				many times worse. Hover another row to compare against it, or click one to keep it.
 			</p>
 			{@render unstable_aside(unstable_format)}
 			{#each format_groups as group (group.language)}

@@ -1,6 +1,6 @@
-// The hover-to-rebaseline ratios behind `BenchmarksBaselineGroup.svelte`: the
-// shared row shape, the delegated hover read, and the ratio and its color scale for
-// the speed (format/parse) and size groups.
+// The re-baselining ratios behind `BenchmarksBaselineGroup.svelte`: the shared row
+// shape, the delegated pointer read, and the ratio and its color scale for the speed
+// (format/parse) and size groups. The pointer state is `BaselinePointer`.
 
 import type { ImplementationCategory } from './benchmark_data.ts';
 import type { FormattedUnit } from './benchmark_display.ts';
@@ -28,18 +28,18 @@ export const baseline_ratio_color = (ratio: number): string => {
  * The row under the pointer's baseline key, read off its `data-baseline-key` — how
  * a group or table re-baselines from one delegated `pointerover` rather than a
  * handler per row. Pointer rather than mouse events: `pointerover` bubbles to the
- * container as `mouseenter` wouldn't, and it brings pen and touch along, where a
- * tap re-baselines the row it lands on and the lift restores the default.
+ * container as `mouseenter` wouldn't, and it brings pen and touch along. A click
+ * reads the same key to pin the row (`BaselinePointer`).
  *
  * @returns the key, or `undefined` over anything that publishes none (the gaps
- * between rows, a disabled placeholder), which restores the default anchor
+ * between rows, a disabled placeholder), which falls back to the pinned or default anchor
  */
 export const to_baseline_key = (event: Event): string | undefined =>
 	(event.target as Element | null)?.closest<HTMLElement>('[data-baseline-key]')?.dataset
 		.baselineKey;
 
 /**
- * A normalized row for `BenchmarksBaselineGroup` — the shared hover-to-rebaseline
+ * A normalized row for `BenchmarksBaselineGroup` — the shared re-baselining
  * column behind the format, parse, and binary-size groups. `raw` is the number the
  * ratio derives from (sweep mean ns for speed, bytes for size); `value` is the
  * row's displayed measurement (the whole-sweep mean — total time over the group's
