@@ -161,13 +161,20 @@
 	/* the row every ratio in the table is currently taken against — the default, or
 	   whichever row is hovered or pinned — marked as the bar groups mark theirs; a row's
 	   background means nothing else here, so the base `tr:hover` tint is matched to it */
-	tr.anchor,
-	tbody tr:hover {
+	tr.anchor {
 		background-color: var(--ink_05);
 	}
-	/* hover compares against a row, a click keeps it */
+	/* where a pointer hovers: a touch screen keeps a tapped row's hover after the tap */
+	@media (hover: hover) {
+		tbody tr:hover {
+			background-color: var(--ink_05);
+		}
+	}
+	/* a mouse over a row compares against it, a click or a tap keeps it. `manipulation`
+	   lets a tap through without waiting to see if it is a double tap */
 	tbody tr {
 		cursor: pointer;
+		touch-action: manipulation;
 	}
 	tr.anchor .formatter {
 		box-shadow: inset var(--border_width_3) 0 0 var(--ink_50);

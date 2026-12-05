@@ -87,9 +87,12 @@
 		 * highlight reads as one contiguous, full-height band per row */
 		padding: var(--space_xs);
 	}
-	/* a row that can anchor the group: hover compares against it, a click keeps it */
+	/* a row that can anchor the group: a mouse over it compares against it, a click or
+	 * a tap keeps it. `manipulation` lets a tap through without waiting to see if it is
+	 * a double tap */
 	.bar-row[data-baseline-key] {
 		cursor: pointer;
+		touch-action: manipulation;
 	}
 	.bar-row.disabled {
 		opacity: 0.6;
