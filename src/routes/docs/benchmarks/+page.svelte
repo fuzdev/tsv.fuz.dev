@@ -578,8 +578,9 @@
 		<TomeSection>
 			<TomeSectionHeader text="Binary size" />
 			<p>
-				The size of each tool's artifact, split by where it runs and grouped by what it does. Bars
-				and ratios are raw bytes; the <code>gz</code> beside each estimates the download.
+				What each tool loads, split by where it runs and grouped by what it does: its wasm or native
+				artifact plus a minified bundle of the JS that loads it, with the split beside each entry.
+				Bars and ratios are raw bytes; the <code>gz</code> beside each estimates the download.
 				<code>tsv-wasm</code>, <code>tsv (napi)</code>, and <code>tsv (ffi)</code> are tsv's full
 				builds: parser and formatter for Svelte, TypeScript/JS, and CSS in one artifact. The
 				format-only and parse-only builds are subsets of them.
@@ -626,13 +627,13 @@
 					<p>Notes:</p>
 					<ul>
 						<li>
-							Every entry counts only artifact files, which undercounts tsv and the others alike.
-							<code>{OXFMT_NATIVE_LABEL}</code> is its <code>.node</code> alone. That leaves out the
-							package's JS that loads it, which includes a bundled Prettier (the one behind Oxfmt's
-							Svelte path). <code>tsv (napi)</code> is likewise its <code>.node</code> alone:
-							<a href="https://www.npmjs.com/package/@fuzdev/tsv"><code>@fuzdev/tsv</code></a> is a
-							JS dispatcher over prebuilt per-platform packages, each of which also carries the
-							<code>tsv</code> CLI binary. Installed, both are about twice their entries here.
+							An entry's JS is everything its entry module can reach, including what loads only on
+							demand. <code>{OXFMT_NATIVE_LABEL}</code>'s JS includes a whole bundled Prettier,
+							which Oxfmt loads for the languages it hands to Prettier (its Svelte path among them),
+							so most of it is idle when formatting TypeScript. <code>tsv (napi)</code> is the
+							<a href="https://www.npmjs.com/package/@fuzdev/tsv"><code>@fuzdev/tsv</code></a>
+							loader's JS plus the platform package's <code>.node</code>; that package also carries
+							the <code>tsv</code> CLI binary, which the entry leaves out.
 						</li>
 						<li>
 							The full <code>tsv (ffi)</code> and <code>tsv (napi)</code> entries are the
@@ -657,7 +658,7 @@
 						<li>
 							<code>{RSVELTE_LABEL}</code> is a standalone executable carrying a CLI and Oxc's
 							JS/TS, CSS, and JSON formatters beside its Svelte engine, where the tsv entries are
-							bare libraries.
+							libraries and the JS that loads them.
 						</li>
 						<li>
 							<code>swc (napi)</code> and <code>rsvelte compiler (napi)</code> back parse rows but

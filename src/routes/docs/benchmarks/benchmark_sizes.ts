@@ -32,6 +32,19 @@ export const categorize_size = (label: string): ImplementationCategory => {
 	return 'oxc'; // oxc-parser / oxfmt, and any unrecognized label
 };
 
+/** A build's whole shipped set: the binary plus the JS loaded beside it. */
+export const size_total_bytes = (size: Pick<BinarySize, 'bytes' | 'js_bytes'>): number =>
+	size.bytes + (size.js_bytes ?? 0);
+
+/** `size_total_bytes` gzipped, or `null` when either part's gzip is missing. */
+export const size_total_gzip_bytes = (
+	size: Pick<BinarySize, 'gzip_bytes' | 'js_bytes' | 'js_gzip_bytes'>
+): number | null => {
+	if (size.gzip_bytes == null) return null;
+	if (size.js_bytes === undefined) return size.gzip_bytes;
+	return size.js_gzip_bytes == null ? null : size.gzip_bytes + size.js_gzip_bytes;
+};
+
 // Binary-size grouping by capability
 
 /** What a build actually does, used to group binary sizes for like-for-like comparison. */
@@ -180,13 +193,23 @@ const synthesize_oxc_full = (sizes: Array<BinarySize>): BinarySize | undefined =
 		gzip_bytes:
 			parser.gzip_bytes != null && formatter.gzip_bytes != null
 				? parser.gzip_bytes + formatter.gzip_bytes
-				: null
+				: null,
+		...(parser.js_bytes !== undefined && formatter.js_bytes !== undefined
+			? {
+					js_bytes: parser.js_bytes + formatter.js_bytes,
+					js_gzip_bytes:
+						parser.js_gzip_bytes != null && formatter.js_gzip_bytes != null
+							? parser.js_gzip_bytes + formatter.js_gzip_bytes
+							: null
+				}
+			: {})
 	};
 };
 
 /**
  * Splits the binary sizes by target (see `SizeTarget`), then groups each target's
- * builds by capability (full / formatter / parser), smallest-first. Bars scale to
+ * builds by capability (full / formatter / parser), smallest-first by the whole set a
+ * consumer loads (`size_total_bytes`, the binary plus its JS). Bars scale to
  * the group's largest entry and the ratio anchors on `anchor_label`, so exactly one
  * entry per group reads 1.00x, whichever tool that is. A combined
  * `oxc-parser + oxfmt` entry is synthesized into the native full-toolchain group,
@@ -221,12 +244,13 @@ const to_capability_groups = (
 			const napi = sizes.find((s) => s.label === TSV_NAPI_LABEL);
 			if (napi) items.push(napi);
 		}
-		const max = Math.max(...items.map((s) => s.bytes));
+		// bars, order and ratios read the whole set a consumer loads, binary plus JS
+		const max = Math.max(...items.map(size_total_bytes));
 		const entries: Array<SizeDisplayEntry> = items
-			.toSorted((a, b) => a.bytes - b.bytes)
+			.toSorted((a, b) => size_total_bytes(a) - size_total_bytes(b))
 			.map((s) => ({
 				...s,
-				bar_fraction: max > 0 ? s.bytes / max : 0,
+				bar_fraction: max > 0 ? size_total_bytes(s) / max : 0,
 				category: categorize_size(s.label)
 			}));
 		if (

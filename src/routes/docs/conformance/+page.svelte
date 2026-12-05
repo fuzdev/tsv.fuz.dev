@@ -14,13 +14,17 @@
 	import {
 		CONFORMANCE_SOURCE_LABELS,
 		CONFORMANCE_VERSION_KEYS,
-		derive_conformance_matrices
+		derive_conformance_matrices,
+		derive_rejection_matrix,
+		REJECTION_SET_TEST262,
+		rejection_cell
 	} from './conformance_data.ts';
 	import { derive_corpus_source_table } from '../benchmarks/benchmark_data.ts';
-	import { format_count } from '../benchmarks/benchmark_display.ts';
+	import { format_count, format_coverage_percent } from '../benchmarks/benchmark_display.ts';
 	import BenchmarksCorpus from '../benchmarks/BenchmarksCorpus.svelte';
 	import BenchmarksMeta from '../benchmarks/BenchmarksMeta.svelte';
 	import ConformanceTable from './ConformanceTable.svelte';
+	import RejectionTable from './RejectionTable.svelte';
 
 	const LIBRARY_ITEM_NAME = 'conformance';
 
@@ -32,8 +36,21 @@
 	// slugified the same way `TomeSectionHeader` builds its id, so a rename can't
 	// orphan the links to it
 	const CORPUS_SECTION_TITLE = 'Test corpus';
+	const REJECTION_SECTION_TITLE = 'Rejection';
 
 	const conformance_matrices = derive_conformance_matrices(conformance_json);
+	const rejection_matrices = conformance_matrices.flatMap(
+		(matrix) => derive_rejection_matrix(conformance_json, matrix) ?? []
+	);
+	// tsv's share of test262's parse-error tests, quoted in the coverage notes; `undefined`
+	// for a report that carries no reject sets
+	const tsv_test262_rejection = rejection_matrices
+		.map((matrix) => rejection_cell(matrix, REJECTION_SET_TEST262, 'tsv'))
+		.find((cell) => cell !== undefined);
+	// one string, so no line break can put a space before its comma
+	const tsv_test262_clause = tsv_test262_rejection
+		? `, and rejects ${format_coverage_percent(tsv_test262_rejection.rejected_fraction)} of test262's parse-error tests`
+		: '';
 	const corpus_source_table = derive_corpus_source_table(
 		conformance_json,
 		CONFORMANCE_SOURCE_LABELS
@@ -83,9 +100,10 @@
 						<a href="https://github.com/fuzdev/tsv/blob/main/docs/conformance_tsc.md">
 							its tsc notes
 						</a>. And coverage doesn't reward rejecting what should be rejected, so a permissive
-						parser scores well here. tsv is permissive in this sense: it doesn't yet check most
-						early errors, and rejects fewer than half of test262's should-reject parse tests
-						(tracked in
+						parser scores well here — the
+						<a href="#{docs_slugify(REJECTION_SECTION_TITLE)}">rejection tables</a> below measure
+						that side. tsv is permissive in this sense: it doesn't yet check most early
+						errors{tsv_test262_clause} (tracked in
 						<a href="https://github.com/fuzdev/tsv/blob/main/docs/conformance_test262.md">
 							its test262 notes
 						</a>).
@@ -106,10 +124,55 @@
 						yuku-parser's column is its wasm binding, since the native one segfaults on some of
 						test262's escaped-identifier tests.
 					</li>
+					<li>
+						The <code>tsc</code> column is TypeScript 6, the last release of the JavaScript
+						compiler, run in-process. TypeScript 7, the Go port, now publishes as
+						<code>typescript</code> but offers its JS API only as unstable so far; the column moves
+						to it once that API is stable. TypeScript 7 is meant to parse exactly as 6 does.
+					</li>
 				</ul>
 			</aside>
 			<BenchmarksMeta baseline={conformance_json} version_keys={CONFORMANCE_VERSION_KEYS} />
 		</TomeSection>
+
+		{#if rejection_matrices.length > 0}
+			<TomeSection>
+				<TomeSectionHeader text={REJECTION_SECTION_TITLE} />
+				<p>
+					Coverage counts what a parser accepts, so it rewards accepting too much. These tables
+					count the other side: how many files each parser rejects among inputs that every correct
+					parser must reject.
+				</p>
+				<RejectionTable matrices={rejection_matrices} />
+				<aside class="mb_xl5">
+					<p>Notes:</p>
+					<ul>
+						<li>
+							The dimmed <code>+n</code> beside a percentage is the number of files accepted that
+							should have been rejected. A dimmed <code>100%</code> marks the parser that chose the
+							set: the TypeScript compiler cases are the ones <code>tsc</code>'s own parser rejects,
+							so its 100% is by construction.
+						</li>
+						<li>
+							test262's parse-error tests mix grammar errors with early errors, the static rules (a
+							duplicate parameter in strict code, <code>let</code> as a lexical name) that a parser
+							may check after parsing, and test262 doesn't say which is which. A parser that defers
+							early errors, as tsv does, rejects only part of this set by design. So does
+							<code>tsc</code>: its parser takes no goal and leaves both early errors and the
+							module-only rules to its binder and checker, so its column counts only what the parser
+							itself refuses. Each test parses at the goal it declares, behind
+							<code>"use strict";</code> where it is an error only in strict code, and the set
+							leaves out what the coverage set does (Annex B and the other tests outside tsv's
+							scope).
+						</li>
+						<li>
+							The two sets are kept apart from the coverage tables, and from each other, rather than
+							blended into one score: they differ in size and in what they test.
+						</li>
+					</ul>
+				</aside>
+			</TomeSection>
+		{/if}
 
 		<TomeSection>
 			<TomeSectionHeader text={CORPUS_SECTION_TITLE} />

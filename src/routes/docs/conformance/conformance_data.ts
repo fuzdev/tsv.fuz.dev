@@ -8,6 +8,7 @@ import {
 	parse_group_key,
 	type BaselineVersions,
 	type BenchmarkBaseline,
+	type RejectionCell,
 	type SourceCoverageCell
 } from '../benchmarks/benchmark_data.ts';
 
@@ -67,7 +68,11 @@ const CONFORMANCE_ENGINE_NAMES: Record<string, string> = {
  */
 const CONFORMANCE_ROW_NOTES: Record<string, string> = {
 	// the native binding segfaults on this corpus, spelled out in the page's notes
-	'yuku-parser-wasm': 'wasm'
+	'yuku-parser-wasm': 'wasm',
+	// TypeScript 6, the last JavaScript release; from 7.0 the `typescript` name is the Go port,
+	// whose JS API is still `unstable/*`. Spelled out in the page's notes; dropped when the row
+	// moves to 7.
+	tsc: 'TypeScript 6'
 };
 
 /**
@@ -336,3 +341,96 @@ export const derive_conformance_matrices = (
 			aggregate: aggregate && { ...aggregate, cells: reorder(aggregate.cells) }
 		};
 	});
+
+// The reject sets, as the report's `rejection_by_source` keys them.
+const REJECT_TEST262 = 'benches/js/.cache/test262_negatives.json';
+const REJECT_TS_REPO = 'benches/js/.cache/ts_repo_rejects.json';
+
+/**
+ * Reader-facing names for the reject sets. A path missing here renders raw, and the shape test
+ * fails on it, as for `CONFORMANCE_SOURCE_LABELS`.
+ */
+export const REJECTION_SET_LABELS: Record<string, string> = {
+	[REJECT_TEST262]: "test262's parse-error tests",
+	[REJECT_TS_REPO]: "TypeScript compiler's cases tsc's parser rejects"
+};
+
+/** The engine that chose a reject set, so refuses all of it by construction: set path → engine. */
+export const REJECTION_JUDGES: Record<string, string> = {
+	[REJECT_TS_REPO]: 'tsc'
+};
+
+/** The reject set the page's prose quotes tsv's share of. */
+export const REJECTION_SET_TEST262 = REJECT_TEST262;
+
+/** One engine's verdicts over one reject set. */
+export interface RejectionMatrixCell {
+	rejected: number;
+	total: number;
+	rejected_fraction: number;
+	// this engine chose the set, so the cell is 100% by construction
+	judge: boolean;
+}
+
+export interface RejectionSetRow {
+	path: string;
+	// `undefined` for a path `REJECTION_SET_LABELS` lacks, which renders raw
+	label: string | undefined;
+	total: number;
+	// aligned to the matrix's `engines`; `undefined` where the report lacks the cell
+	cells: Array<RejectionMatrixCell | undefined>;
+}
+
+export interface RejectionMatrix {
+	language: string;
+	// the coverage matrix's columns, in its order, so the two tables read side by side
+	engines: Array<ConformanceEngine>;
+	sets: Array<RejectionSetRow>;
+}
+
+/**
+ * Derives the must-reject table for one coverage matrix's group: a row per reject set, a
+ * column per engine in the coverage matrix's order. `undefined` when the report carries no
+ * reject sets for the group (a report before `version` 26, or a group with none).
+ */
+export const derive_rejection_matrix = (
+	baseline: BenchmarkBaseline,
+	matrix: ConformanceMatrix
+): RejectionMatrix | undefined => {
+	const by_set = baseline.rejection_by_source?.[`parse/${matrix.language}`];
+	if (!by_set || Object.keys(by_set).length === 0) return undefined;
+	const sets = Object.entries(by_set).map(([path, by_impl]): RejectionSetRow => {
+		const by_engine: Record<string, RejectionCell> = {};
+		for (const [impl, cell] of Object.entries(by_impl)) {
+			const name = CONFORMANCE_ENGINE_NAMES[impl];
+			if (name) by_engine[name] ??= cell;
+		}
+		return {
+			path,
+			label: REJECTION_SET_LABELS[path],
+			total: Math.max(0, ...Object.values(by_impl).map((cell) => cell.total)),
+			cells: matrix.engines.map((engine) => {
+				const cell = by_engine[engine.name];
+				return (
+					cell && {
+						rejected: cell.rejected,
+						total: cell.total,
+						rejected_fraction: cell.total > 0 ? cell.rejected / cell.total : 0,
+						judge: REJECTION_JUDGES[path] === engine.name
+					}
+				);
+			})
+		};
+	});
+	return { language: matrix.language, engines: matrix.engines, sets };
+};
+
+/** One engine's cell over one reject set, by display name, or `undefined` when absent. */
+export const rejection_cell = (
+	matrix: RejectionMatrix,
+	set_path: string,
+	engine_name: string
+): RejectionMatrixCell | undefined => {
+	const index = matrix.engines.findIndex((e) => e.name === engine_name);
+	return matrix.sets.find((s) => s.path === set_path)?.cells[index];
+};

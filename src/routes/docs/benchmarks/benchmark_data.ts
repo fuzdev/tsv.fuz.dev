@@ -56,6 +56,10 @@ export interface BenchmarkBaseline {
 	// report, rendered by `conformance_data.ts`'s per-source matrices. Conformance
 	// reports only (the perf surface is 100% by construction).
 	coverage_by_source?: Record<string, Record<string, Record<string, SourceCoverageCell>>>;
+	// How many of each reject set's must-reject inputs each row refused, `group → set path →
+	// impl → cell` — rendered by `conformance_data.ts`'s `derive_rejection_matrix`. Full
+	// conformance reports from `version` 26 only.
+	rejection_by_source?: Record<string, Record<string, Record<string, RejectionCell>>>;
 	// Artifacts the size table reached for and didn't find. That table's
 	// COMPOSITION varies by the producing machine — a row exists only for a built
 	// artifact — so this is what tells a missing row apart from an artifact that
@@ -167,6 +171,12 @@ export const is_payload_matched = (
 	a.payload == null || b.payload == null
 		? null
 		: a.payload === b.payload && a.payload !== 'own_shape';
+
+// One impl's verdicts over one reject set (see `rejection_by_source`).
+export interface RejectionCell {
+	rejected: number;
+	total: number;
+}
 
 // Per-impl coverage for one corpus source (see `coverage_by_source`).
 export interface SourceCoverageCell {
@@ -410,6 +420,11 @@ export interface BinarySize {
 	// tsv's own native rows only, from `version` 23: `pgo` for the profile-guided library the
 	// native rows time, `plain` for the subset builds sized but never timed. Not rendered.
 	build?: 'pgo' | 'plain';
+	// From `version` 26: the JS a consumer loads beside the binary, a minified bundle of the
+	// row's JS entry, raw and gzipped. Absent on a row with none (a bare binary, the `js`
+	// rows, which are their JS). A row's whole set is `bytes + js_bytes` — `size_total_bytes`.
+	js_bytes?: number;
+	js_gzip_bytes?: number | null;
 }
 
 // Display types

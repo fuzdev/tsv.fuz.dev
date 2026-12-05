@@ -2,7 +2,9 @@ import { assert, describe, test } from 'vitest';
 
 import {
 	derive_conformance_groups,
-	derive_conformance_matrices
+	derive_conformance_matrices,
+	derive_rejection_matrix,
+	rejection_cell
 } from '#routes/docs/conformance/conformance_data.ts';
 
 import { create_baseline, create_baseline_entry } from './benchmark_test_helpers.ts';
@@ -167,5 +169,62 @@ describe('derive_conformance_matrices', () => {
 		assert.isEmpty(matrix?.sources);
 		assert.isEmpty(matrix?.aggregate?.excluded);
 		assert.strictEqual(matrix?.aggregate?.cells[0]?.rejected, 1);
+	});
+});
+
+describe('derive_rejection_matrix', () => {
+	const coverage = (name: string, processed: number) =>
+		entry({ name, group: 'parse/typescript', files_processed: processed, files_total: 100 });
+	const T262 = 'benches/js/.cache/test262_negatives.json';
+	const TSC = 'benches/js/.cache/ts_repo_rejects.json';
+
+	test('rows per reject set, columns in the coverage order, the judge flagged', () => {
+		const baseline = create_baseline({
+			entries: [coverage('tsv', 90), coverage('tsc', 80), coverage('oxc-parser', 95)],
+			rejection_by_source: {
+				'parse/typescript': {
+					[T262]: {
+						tsv: { rejected: 40, total: 100 },
+						'tsv-wasm': { rejected: 40, total: 100 },
+						tsc: { rejected: 70, total: 100 },
+						'oxc-parser': { rejected: 99, total: 100 }
+					},
+					[TSC]: {
+						tsv: { rejected: 9, total: 10 },
+						tsc: { rejected: 10, total: 10 },
+						'oxc-parser': { rejected: 8, total: 10 }
+					}
+				}
+			}
+		});
+		const [matrix] = derive_conformance_matrices(baseline);
+		assert(matrix);
+		const rejection = derive_rejection_matrix(baseline, matrix);
+		assert(rejection);
+		assert.deepEqual(
+			rejection.engines.map((e) => e.name),
+			matrix.engines.map((e) => e.name)
+		);
+		const cells = (path: string) =>
+			Object.fromEntries(
+				rejection.engines.map((e) => [e.name, rejection_cell(rejection, path, e.name)])
+			);
+		assert.deepEqual(cells(T262).tsv, {
+			rejected: 40,
+			total: 100,
+			rejected_fraction: 0.4,
+			judge: false
+		});
+		assert.isTrue(cells(TSC).tsc?.judge);
+		assert.isFalse(cells(TSC)['oxc-parser']?.judge);
+		assert.strictEqual(rejection.sets.find((s) => s.path === TSC)?.total, 10);
+		assert.isDefined(rejection.sets.find((s) => s.path === T262)?.label);
+	});
+
+	test('a report without reject sets yields none', () => {
+		const baseline = create_baseline({ entries: [coverage('tsv', 90)] });
+		const [matrix] = derive_conformance_matrices(baseline);
+		assert(matrix);
+		assert.isUndefined(derive_rejection_matrix(baseline, matrix));
 	});
 });

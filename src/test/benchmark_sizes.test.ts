@@ -6,7 +6,9 @@ import {
 	derive_size_targets,
 	OXC_FULL_LABEL,
 	OXFMT_WASM_LABEL,
-	type SizeCapability
+	type SizeCapability,
+	size_total_bytes,
+	size_total_gzip_bytes
 } from '#routes/docs/benchmarks/benchmark_sizes.ts';
 import type { BinarySize } from '#routes/docs/benchmarks/benchmark_data.ts';
 
@@ -123,6 +125,38 @@ describe('derive_size_targets', () => {
 		const one = full([{ ...size('oxc-parser (napi)', 5), gzip_bytes: 2 }, size('oxfmt (napi)', 7)]);
 		assert.strictEqual(one?.bytes, 12);
 		assert.isNull(one?.gzip_bytes);
+	});
+
+	test('a row is ordered, barred and summed by its whole set, binary plus JS', () => {
+		const { browser } = derive_size_targets([
+			{ ...size('tsv-wasm', 10), js_bytes: 5 },
+			size('biome (wasm)', 12)
+		]);
+		const full = browser.find((g) => g.capability === 'full');
+		assert.deepEqual(
+			full?.entries.map((e) => [e.label, e.bar_fraction]),
+			[
+				['biome (wasm)', 0.8],
+				['tsv-wasm', 1]
+			]
+		);
+		assert.strictEqual(size_total_bytes({ bytes: 10, js_bytes: 5 }), 15);
+		assert.strictEqual(size_total_gzip_bytes({ gzip_bytes: 4, js_bytes: 5, js_gzip_bytes: 2 }), 6);
+		// a JS part with no gzip leaves the total's gzip unknown, never the binary's alone
+		assert.isNull(size_total_gzip_bytes({ gzip_bytes: 4, js_bytes: 5, js_gzip_bytes: null }));
+		assert.strictEqual(size_total_gzip_bytes({ gzip_bytes: 4 }), 4);
+	});
+
+	test('the oxc sum carries the JS of both halves', () => {
+		const { native } = derive_size_targets([
+			{ ...size('oxc-parser (napi)', 5), js_bytes: 1, js_gzip_bytes: 1 },
+			{ ...size('oxfmt (napi)', 7), js_bytes: 2, js_gzip_bytes: null }
+		]);
+		const sum = native
+			.find((g) => g.capability === 'full')
+			?.entries.find((e) => e.label === OXC_FULL_LABEL);
+		assert.strictEqual(sum?.js_bytes, 3);
+		assert.isNull(sum?.js_gzip_bytes);
 	});
 
 	test('the oxc sum needs both halves', () => {
