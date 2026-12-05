@@ -30,6 +30,8 @@ const create_report = (overrides: Partial<CrossRuntimeReport> = {}): CrossRuntim
 	unstable_cells: [],
 	conformance_vintage: null,
 	sources: [],
+	native_build: null,
+	mixed_native_build: false,
 	rows: [],
 	...overrides
 });
@@ -147,6 +149,7 @@ describe('derive_unstable_cells', () => {
 		cv: 0.2,
 		cv_raw: null,
 		drift: null,
+		pass_spread: null,
 		samples: 10
 	});
 	const report = (unstable_cells: Array<UnstableCell>) => create_report({ unstable_cells });
@@ -189,6 +192,7 @@ describe('is_ratio_within_noise', () => {
 				runtimes: ['deno', 'node'],
 				delta: 0.01,
 				noise: 0.04,
+				basis: ['passes', 'passes'],
 				samples: [10, 10]
 			}
 		]);

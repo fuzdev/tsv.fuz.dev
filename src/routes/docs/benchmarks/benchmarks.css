@@ -35,3 +35,10 @@
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
 }
+
+/* a conformance table's counts and percentages: left-aligned like the source names they sit
+   among, where `.benchmarks-num` aligns pure numbers right */
+.conformance-num {
+	white-space: nowrap;
+	font-variant-numeric: tabular-nums;
+}

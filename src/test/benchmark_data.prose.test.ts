@@ -63,9 +63,8 @@ const format_groups = () => {
 };
 
 describe('prose ratios resolve', () => {
-	// The copy says "X faster than" for the pairs tsv leads and "slower than" / "Y is
-	// faster than tsv" for the ones it trails (yuku on TypeScript, the JS parsers on
-	// CSS), so every ratio here must land above 1 or the sentence has flipped. The
+	// Every pair the copy names reads as tsv leading ("X faster than"), so every ratio
+	// here must land above 1 or the sentence has flipped. The
 	// table is the page's own, so a pairing added to the copy is gated by construction.
 	const IN_PROCESS_PAIRS = Object.values(IN_PROCESS_PAIRS_BY_KEY);
 

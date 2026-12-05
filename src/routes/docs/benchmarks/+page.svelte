@@ -51,18 +51,10 @@
 		format_share_ceil,
 		format_unstable_readings
 	} from './benchmark_display.ts';
-	// the size-chart row names the notes below refer to, from the module that
-	// builds the rows, so prose and chart can't drift apart
-	import {
-		derive_size_targets,
-		OXC_FULL_LABEL,
-		OXFMT_NATIVE_LABEL,
-		RSVELTE_LABEL
-	} from './benchmark_sizes.ts';
 	import { derive_tool_matrix } from './benchmark_tools.ts';
 	import { IN_PROCESS_PAIRS, type InProcessPairKey } from './benchmarks_prose.ts';
 	import BenchmarksGroup from './BenchmarksGroup.svelte';
-	import BenchmarksSizes from './BenchmarksSizes.svelte';
+	import BenchmarksSizesSection from './BenchmarksSizesSection.svelte';
 	import BenchmarksMeta from './BenchmarksMeta.svelte';
 	import BenchmarksCorpus from './BenchmarksCorpus.svelte';
 	import BenchmarksCrossRuntime from './BenchmarksCrossRuntime.svelte';
@@ -93,7 +85,6 @@
 	const groups = derive_benchmark_groups(benchmarks_json);
 	// what each tool parses and formats, with the cells this page times marked from the reports
 	const tool_matrix = derive_tool_matrix(benchmarks_json, benchmarks_cli);
-	const size_targets = derive_size_targets(benchmarks_json.binary_sizes);
 	const corpus = benchmarks_json.corpus;
 	// Read off the report so the Corpus section's figures can't drift from the
 	// copied data; the harvest is disclosed beside the file count rather than netted
@@ -110,16 +101,18 @@
 	// out (the prose test requires both)
 	const native_profile_guided = is_native_build_profile_guided(benchmarks_json);
 	const own_code_held_out = is_own_code_held_out(benchmarks_json);
-	// The rows the report itself flagged as unstable (see `is_entry_unstable`) —
-	// disclosed above the format charts, since every ratio through one divides its mean.
+	// The rows the report itself flagged as unstable (see `is_entry_unstable`) — disclosed in
+	// each operation's section, beside the charts that draw them, since every ratio through one
+	// divides its mean.
 	const unstable_entries = derive_unstable_entries(benchmarks_json);
+	const unstable_format = unstable_entries.filter((e) => e.group.startsWith('format/'));
+	const unstable_parse = unstable_entries.filter((e) => !e.group.startsWith('format/'));
 	const format_groups = groups.filter((g) => g.operation === 'format');
 	const parse_groups = groups.filter((g) => g.operation === 'parse');
 	// How many timed sweeps stand behind each row: the bench's per-pass floor, the
 	// passes, and the span of cleaned counts it actually kept — the slow rows stop near
 	// the floor in each pass, so a quiet cv there rests on a few dozen timings.
-	// (the shape tests require every timed row to carry the fields; the `—`
-	// fallback keeps a report without them readable)
+	// (the shape tests require every timed row to carry the fields)
 	const sweeps = derive_sweep_stats(benchmarks_json);
 	// which rows run near that floor, read off the report so the list can't go stale
 	const slow_row_groups = derive_slow_row_groups(benchmarks_json);
@@ -207,6 +200,27 @@
 	const cli_bun_readings = format_cli_bare_readings(cli_bare_readings(CLI_BUN_FMT_LABEL));
 </script>
 
+{#snippet unstable_aside(entries: typeof unstable_entries)}
+	{#if entries.length}
+		<aside class="benchmarks-warning">
+			⚠ Some rows in the {node_display} report were not measured stably, so the ratios through them
+			are unreliable:
+			<ul>
+				{#each entries as entry (entry.group + '/' + entry.name)}
+					<li>
+						<code>{entry.group}/{entry.name}</code> — {format_unstable_readings(entry)}
+					</li>
+				{/each}
+			</ul>
+			Drift is a change in a row's cost while it was being measured, which the cleaned coefficient
+			of variation (cv) cannot see. Negative drift means the row got faster (still warming up);
+			positive, slower (degrading). Pass spread is how far the row's passes, each timed in a fresh
+			process, sat apart: a level that depends on the process. The mean published for such a row may
+			sit between two levels.
+		</aside>
+	{/if}
+{/snippet}
+
 <TomeContent {tome}>
 	{#if at_root}
 		<section>
@@ -226,7 +240,7 @@
 					Prettier contributors
 				</a>. After correctness, tsv prioritizes performance and efficiency: this page measures its
 				speed and size on real-world code, and the <TomeLink slug="conformance" /> page compares
-				parser coverage on edge-case test suites.
+				which files each parser accepts and rejects on edge-case test suites.
 			</p>
 			<p>
 				This page compares tsv to Prettier and the JS parsers it can replace (Svelte's and
@@ -333,24 +347,7 @@
 				Each chart's ratios are relative to its highlighted row, and a negative ratio means that
 				many times worse. Hover another row to compare against it instead.
 			</p>
-			{#if unstable_entries.length}
-				<aside class="benchmarks-warning">
-					⚠ Some rows in the {node_display} report were not measured stably, so the ratios through
-					them are unreliable:
-					<ul>
-						{#each unstable_entries as entry (entry.group + '/' + entry.name)}
-							<li>
-								<code>{entry.group}/{entry.name}</code> — {format_unstable_readings(entry)}
-							</li>
-						{/each}
-					</ul>
-					Drift is a change in a row's cost while it was being measured, which the cleaned
-					coefficient of variation (cv) cannot see. Negative drift means the row got faster (still
-					warming up); positive, slower (degrading). Pass spread is how far the row's passes, each
-					timed in a fresh process, sat apart: a level that depends on the process. The mean
-					published for such a row may sit between two levels.
-				</aside>
-			{/if}
+			{@render unstable_aside(unstable_format)}
 			{#each format_groups as group (group.language)}
 				<BenchmarksGroup {group} />
 			{/each}
@@ -444,6 +441,7 @@
 				gathers comments and module records). Each tool is compared against tsv's closest output,
 				and the notes cover what still differs.
 			</p>
+			{@render unstable_aside(unstable_parse)}
 			<p>
 				tsv and <a href="https://oxc.rs/docs/guide/usage/parser">oxc-parser</a>, in its default
 				mode, hand the tree to JS differently: oxc-parser serializes it to JSON in Rust for the JS
@@ -456,8 +454,8 @@
 					span-only AST (<code>start</code>/<code>end</code> offsets, no <code>loc</code>) of Oxc's
 					kind. It is the closest comparison with oxc-parser but not an equal one: Oxc's AST also
 					writes out default-valued fields tsv omits (<code>optional: false</code>,
-					<code>decorators: []</code>, <code>typeAnnotation: null</code>), about a third more bytes,
-					and its parse also collects comments and module records.
+					<code>decorators: []</code>, <code>typeAnnotation: null</code>), and its parse also
+					collects comments and module records.
 				</li>
 				<li>
 					<code>+locations</code> passes <code>{'{locations: true}'}</code>: the same parse with a
@@ -539,101 +537,7 @@
 
 		<BenchmarksCliSection title={CLI_SECTION_TITLE} details_title={DETAILS_SECTION_TITLE} />
 
-		<TomeSection>
-			<TomeSectionHeader text="Binary size" />
-			<p>
-				What each tool loads, split by where it runs and grouped by what it does: its wasm or native
-				artifact plus a minified bundle of the JS that loads it, with the split beside each entry.
-				Bars and ratios are raw bytes; the <code>gz</code> beside each estimates the download.
-				<code>tsv-wasm</code>, <code>tsv (napi)</code>, and <code>tsv (ffi)</code> are tsv's full
-				builds: parser and formatter for Svelte, TypeScript/JS, and CSS in one artifact. The
-				format-only and parse-only builds are subsets of them.
-			</p>
-			<TomeSection>
-				<TomeSectionHeader text="In the browser: wasm and JS" />
-				<BenchmarksSizes groups={size_targets.browser} />
-				<aside>
-					<p>Notes:</p>
-					<ul>
-						<li>
-							The <code>(js bundle)</code> entries are the reference toolchain — Prettier with
-							prettier-plugin-svelte, and the parsers tsv can replace (Svelte's, plus acorn with
-							acorn-typescript) — and aren't files any package ships. Each entry is a minified
-							bundle of only what its job imports for tsv's three languages: what you would deploy
-							to a browser, not what Node loads. The full entry is barely larger than the formatter,
-							which already contains the whole parse bundle: prettier-plugin-svelte needs Svelte's
-							parser, which pulls in acorn and acorn-typescript. Minified JS compresses much better
-							than tsv's wasm, so beside it these entries look smaller by <code>gz</code> than by
-							raw bytes.
-						</li>
-						<li>
-							<code>dprint (wasm)</code>, <code>Malva (wasm)</code>, and
-							<code>markup_fmt (wasm)</code> expose no parser, so all three sit under Formatter
-							beside tsv's format-only wasm build. That build does Svelte, TypeScript/JS, and CSS in
-							one artifact; Malva formats CSS and its dialects only, dprint TypeScript/JS and JSX
-							only, and markup_fmt the markup of Svelte and other template languages, which needs
-							the other two loaded beside it for a component's script and style.
-						</li>
-						<li>
-							Biome's build carries its whole toolchain: parsers, formatters, and linters across the
-							languages it supports, plus assists like import sorting, GritQL search and plugins,
-							and a module graph. yuku-parser parses TypeScript, JS, JSX, and TSX only, where tsv's
-							parse-only build beside it carries Svelte and CSS parsers too. Oxfmt ships no wasm
-							build, hence its grayed-out slot under Formatter.
-						</li>
-					</ul>
-				</aside>
-			</TomeSection>
-			<TomeSection>
-				<TomeSectionHeader text="Native builds" />
-				<BenchmarksSizes groups={size_targets.native} />
-				<aside>
-					<p>Notes:</p>
-					<ul>
-						<li>
-							An entry's JS is everything its entry module can reach, including what loads only on
-							demand. <code>{OXFMT_NATIVE_LABEL}</code>'s JS includes a whole bundled Prettier,
-							which Oxfmt loads for the languages it hands to Prettier (its Svelte path among them),
-							so most of it is idle when formatting TypeScript. <code>tsv (napi)</code> is the
-							<a href="https://www.npmjs.com/package/@fuzdev/tsv"><code>@fuzdev/tsv</code></a>
-							loader's JS plus the platform package's <code>.node</code>; that package also carries
-							the <code>tsv</code> CLI binary, which the entry leaves out.
-						</li>
-						<li>
-							The full <code>tsv (ffi)</code> and <code>tsv (napi)</code> entries are the
-							profile-guided builds the native rows time, which PGO makes larger than plain builds
-							would be; the <code>(ffi)</code> format and parse subsets are plain builds, sized
-							only.
-						</li>
-						<li>
-							The <code>(ffi)</code> entries are tsv's C-ABI build, which isn't published: natively,
-							tsv ships only its full N-API addon, which is why <code>tsv (napi)</code> also stands
-							under Formatter and Parser. Read them as what the engine costs in that configuration,
-							not as something you can install.
-						</li>
-						<li>
-							The <code>{OXC_FULL_LABEL}</code> entry under Full toolchain sums Oxc's separate
-							parser and formatter addons, since together they're the closest equivalent to tsv's
-							single parse+format build. That sum is a little unfair to Oxc: Oxfmt statically links
-							its own copy of the Oxc parser, so the two builds count the parser twice. The
-							<code>oxfmt</code> addon also formats more languages than tsv, sorts imports, and
-							bundles a language server and the CLI itself.
-						</li>
-						<li>
-							<code>{RSVELTE_LABEL}</code> is a standalone executable carrying a CLI and Oxc's
-							JS/TS, CSS, and JSON formatters beside its Svelte engine, where the tsv entries are
-							libraries and the JS that loads them.
-						</li>
-						<li>
-							<code>swc (napi)</code> and <code>rsvelte compiler (napi)</code> back parse rows but
-							ship far more than a parser: swc's is an entire compiler (transforms, minifier,
-							bundler), and rsvelte's carries the Svelte compiler plus svelte2tsx, HMR diffing and a
-							resolver. Read them as what those addons ship, not as parser size.
-						</li>
-					</ul>
-				</aside>
-			</TomeSection>
-		</TomeSection>
+		<BenchmarksSizesSection />
 
 		<TomeSection>
 			<TomeSectionHeader text={CROSS_RUNTIME_SECTION_TITLE} />

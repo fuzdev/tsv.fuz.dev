@@ -2,10 +2,14 @@ import { assert, describe, test } from 'vitest';
 
 import { conformance_json } from '#routes/docs/conformance/conformance.ts';
 import {
+	CONFORMANCE_ENGINE_NAMES,
 	CONFORMANCE_ENGINE_VERSIONS,
 	CONFORMANCE_SELECTORS,
 	derive_conformance_groups,
-	derive_conformance_matrices
+	derive_conformance_matrices,
+	derive_rejection_matrix,
+	REJECTION_JUDGES,
+	REJECTION_SET_LABELS
 } from '#routes/docs/conformance/conformance_data.ts';
 
 import { CONFORMANCE_REPORT_VERSION } from './benchmark_test_helpers.ts';
@@ -203,5 +207,67 @@ describe('conformance matrices over the committed report', () => {
 			for (const key of keys) assert.isDefined(conformance_json.versions[key], `${name}: ${key}`);
 		}
 		assert.sameMembers(Object.keys(CONFORMANCE_ENGINE_VERSIONS), [...names], 'a stale entry');
+	});
+
+	test('the reject sets are labeled, judged, and read in full by the engines they name', () => {
+		// rows the coverage matrix stands in for by another binding of the same engine, so a
+		// reject set's cell for them is deliberately not a column of its own
+		const OTHER_BINDINGS = new Set([
+			'tsv-wasm',
+			'tsv-wasm-internal',
+			'oxc-parser-wasm',
+			'oxc-parser-raw',
+			'rsvelte-parse-skip-expr-loc'
+		]);
+		const by_source = conformance_json.rejection_by_source;
+		assert.ok(by_source, 'the report carries reject sets');
+		const matrices = derive_conformance_matrices(conformance_json);
+		let sets_seen = 0;
+		for (const [group, sets] of Object.entries(by_source)) {
+			const matrix = matrices.find((m) => `parse/${m.language}` === group);
+			assert.ok(matrix, `${group}: a reject set for a language with no coverage table`);
+			const rejection = derive_rejection_matrix(conformance_json, matrix);
+			assert.ok(rejection, group);
+			for (const [path, by_impl] of Object.entries(sets)) {
+				sets_seen++;
+				assert.isDefined(REJECTION_SET_LABELS[path], `${path} has no reader-facing label`);
+				// every impl is a column's engine or a deliberately folded binding
+				for (const impl of Object.keys(by_impl)) {
+					assert.ok(
+						CONFORMANCE_ENGINE_NAMES[impl] !== undefined || OTHER_BINDINGS.has(impl),
+						`${group} ${path}: ${impl} maps to no engine`
+					);
+				}
+				// a folded binding refuses exactly what its engine's column shows
+				const FOLDED_INTO: Record<string, string> = {
+					'tsv-wasm': 'tsv',
+					'tsv-wasm-internal': 'tsv',
+					// oxc-parser-wasm is left out: its binding is pinned to an older release
+					'oxc-parser-raw': 'oxc-parser'
+				};
+				for (const [binding, engine] of Object.entries(FOLDED_INTO)) {
+					const folded = by_impl[binding];
+					const shown = by_impl[engine];
+					if (folded && shown) {
+						assert.strictEqual(folded.rejected, shown.rejected, `${path}: ${binding} vs ${engine}`);
+					}
+				}
+				// every impl read the same set
+				const totals = new Set(Object.values(by_impl).map((cell) => cell.total));
+				assert.strictEqual(totals.size, 1, `${path}: impls read different set sizes`);
+				const row = rejection.sets.find((r) => r.path === path);
+				assert.ok(row, path);
+				// a set's judge is a column, and refuses the whole set
+				const judge = REJECTION_JUDGES[path];
+				if (judge !== undefined) {
+					const index = rejection.engines.findIndex((e) => e.name === judge);
+					assert.isAtLeast(index, 0, `${path}: judge ${judge} is no column`);
+					const cell = row.cells[index];
+					assert.ok(cell?.judge, `${path}: the judge's cell is not marked`);
+					assert.strictEqual(cell.rejected, cell.total, `${path}: the judge accepted a file`);
+				}
+			}
+		}
+		assert.isAbove(sets_seen, 0);
 	});
 });

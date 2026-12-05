@@ -53,6 +53,9 @@ export const create_baseline_entry = (overrides: Partial<BaselineEntry> = {}): B
 	files_iterated: null,
 	payload: null,
 	runtime: 'node',
+	passes: 1,
+	pass_mean_ns: [1],
+	pass_spread: 0,
 	...overrides
 });
 
@@ -84,6 +87,17 @@ export const create_baseline = (overrides: Partial<BenchmarkBaseline> = {}): Ben
 	binary_sizes_absent: [],
 	unavailable: [],
 	output_digest_ungraded: {},
+	process_noise: null,
+	exit_hangs: [],
+	// no profile, no training: what neither PGO claim reads as profile-guided
+	native_build: {
+		build: null,
+		loaded: { binding: 'napi', path: 'target/napi/libtsv_napi.so', sha256: 'x' },
+		bindings: null,
+		training: null,
+		disjoint_from_timed_corpus: null,
+		staged: null
+	},
 	...overrides
 });
 

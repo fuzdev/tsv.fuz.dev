@@ -41,7 +41,7 @@ tsv.fuz.dev is the public face of the tsv tool:
 - Landing page (home) with links to benchmarks and docs
 - Benchmarks page with bar charts and tables, and a language-support matrix of the tools compared
 - Docs section (introduction, playground, benchmarks, conformance)
-- Conformance page with per-corpus-source parse-coverage tables over edge-case test suites, and a `Test corpus` section on how each source was chosen
+- Conformance page with per-corpus-source parse-coverage tables over edge-case test suites, must-reject tables (how much of each reject set each parser refuses), and a `Test corpus` section on how each source was chosen
 - Interactive playground (`/docs/playground`) — edit a deliberately-unformatted Svelte example in a syntax-highlighted editor (fuz_code's `CodeTextarea`); the formatted output below it updates live and the parsed AST follows on a short idle, span-only by default with a `{locations: true}` checkbox; runs `@fuzdev/tsv-wasm` as lazily-loaded wasm
 - Theme controls via fuz_ui's `ThemeRoot` in the root layout (no separate about/settings page)
 - Shows install instructions: the `fuzdev.tsv-format` VS Code extension, then the native `@fuzdev/tsv` (prebuilt N-API addon for Node/Bun, ships the `tsv` CLI), then `@fuzdev/tsv-wasm` (universal, same `tsv` CLI) and the format/parse subsets
@@ -67,14 +67,14 @@ src/
 │       ├── tomes.ts          # Docs structure (introduction, playground, benchmarks, conformance)
 │       ├── introduction/     # Introduction page (install + usage; code samples in introduction_examples.ts)
 │       ├── playground/       # Interactive playground (Playground.svelte + playground_example.ts; lazy @fuzdev/tsv-wasm)
-│       ├── conformance/      # Parse-conformance page: its report (conformance.json + conformance.ts), conformance_data.ts, ConformanceTable.svelte; builds on the benchmarks modules
+│       ├── conformance/      # Parse-conformance page: its report (conformance.json + conformance.ts), conformance_data.ts, ConformanceTable.svelte and RejectionTable.svelte; builds on the benchmarks modules
 │       └── benchmarks/       # Benchmarks page: its JSON reports, the benchmark_*.ts / benchmarks_*.ts modules, the .gen.json.ts for the CLI harness, and the Benchmarks*.svelte visualizations (see Benchmarks below)
 └── test/
     ├── benchmark_data.test.ts       # unit tests for the per-runtime derivations (groups, stability, corpus, sweeps)
     ├── benchmark_data.shape.test.ts # shape gates over the committed per-runtime report
     ├── benchmark_data.prose.test.ts # gates the ratio, direction, and count claims the benchmarks page's prose quotes
     ├── conformance_data.test.ts     # unit tests for the conformance grouping and per-source matrices
-    ├── conformance_data.shape.test.ts # shape gates over the committed conformance report
+    ├── conformance_data.shape.test.ts # shape gates over the committed conformance report, its reject sets included
     ├── conformance_data.prose.test.ts # gates the data-dependent claims the conformance page's prose makes
     ├── benchmark_sizes.test.ts      # unit tests for the binary-size target and capability grouping
     ├── benchmark_sizes.shape.test.ts # shape gates over the committed report's binary sizes, and the tldr's like-for-like size claim
@@ -174,7 +174,7 @@ in the schema TSDoc in `formatter_benchmark_data.ts`.
 - `benchmarks_cli.ts` — shapes the CLI report for `BenchmarksCli.svelte` and owns the per-scenario prose and the `cli_*` claim helpers
 - `benchmarks_prose.ts` — `IN_PROCESS_PAIRS`, the in-process pairings the copy names; the page reads it by key and the prose test iterates it, so a pairing added to the copy is gated by construction. A pair over an unstable row passes only while its lead clears both rows' instability, and a printed one must be in `INSTABILITY_NOTED`, whose copy carries an `(N% instability)` slot
 - `benchmarks.ts`, `benchmarks_cross_runtime.ts`, `benchmarks_formatters.ts` (and the conformance page's `conformance.ts`) — re-export the JSON with types
-- `BenchmarksCliSection.svelte` — the CLI section's prose and its claims; the other `Benchmarks*.svelte` are visualizations
+- `BenchmarksCliSection.svelte` — the CLI section's prose and its claims; `BenchmarksSizesSection.svelte` — the binary-size section and its notes; the other `Benchmarks*.svelte` are visualizations
 - `benchmarks.css` — classes the components share, imported by the benchmarks and conformance `+page.svelte`s rather than the root stylesheet so they ship with those routes only
 
 The page quotes no hand-written ratios or counts from the reports: its prose computes them from

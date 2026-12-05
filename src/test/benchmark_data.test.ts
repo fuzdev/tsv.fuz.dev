@@ -440,15 +440,19 @@ describe('derive_sweep_stats', () => {
 		});
 	});
 
-	test('a report from before passes reads no pass count', () => {
-		const stats = derive_sweep_stats(create_baseline({ entries: [entry({})] }));
-		assert.isUndefined(stats.passes);
-	});
-
 	test('a report with only untimed rows reads as undefined, never Infinity', () => {
 		const stats = derive_sweep_stats(
 			create_baseline({
-				entries: [entry({ sample_size: null, min_iterations: null, drift: null })]
+				entries: [
+					entry({
+						sample_size: null,
+						min_iterations: null,
+						drift: null,
+						passes: null,
+						pass_mean_ns: null,
+						pass_spread: null
+					})
+				]
 			})
 		);
 		assert.deepEqual(stats, {

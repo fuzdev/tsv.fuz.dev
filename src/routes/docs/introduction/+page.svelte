@@ -69,9 +69,9 @@
 		<p>
 			See the <TomeLink slug="benchmarks" /> for measurements. Compared to Oxfmt and Biome, tsv
 			formats faster with smaller artifacts and less memory, but lacks their features,
-			extensibility, and broad language support. Natively, tsv's parsers also hand their trees to JS
-			faster than Oxc's and Yuku's. One reason for tsv to exist is to help find the performance left
-			on the table in the Web's implementations.
+			extensibility, and broad language support. Parsing into JS, tsv's native addon is ahead of
+			Oxc's raw transfer and Yuku, and its WASM build runs close to Yuku's. One reason for tsv to
+			exist is to help find the performance left on the table in the Web's implementations.
 		</p>
 		<p>
 			tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still
@@ -207,7 +207,7 @@
 				Svelte's compiler end to end.
 			</p>
 			<p>
-				The object parsers also take an acorn-style options object:
+				The parsers also take an acorn-style options object:
 				<Code lang="ts" content={'{locations: true}'} inline /> for per-node line and column
 				(below), and for TypeScript
 				<Code lang="ts" content={"{sourceType: 'script' | 'module'}"} inline /> (default
@@ -251,9 +251,10 @@
 				<Code lang="ts" content="await import('@fuzdev/tsv')" inline />. The native package needs no
 				initialization; the wasm packages work zero-config in Node.js and Bun (sync auto-init); in
 				browsers and bundlers, call <Code lang="ts" content="await init()" inline /> once first. To
-				run a wasm package across worker threads without recompiling, hand its exported
-				<code>wasm_module</code> to each worker, which imports the <code>/worker</code> subpath and
-				calls <Code lang="ts" content={'init_sync({module: wasm_module})'} inline />; the
+				run a wasm package across Node worker threads without recompiling, hand its exported
+				<code>wasm_module</code> (a Node entry export) to each worker, which imports the
+				<code>/worker</code> subpath and calls
+				<Code lang="ts" content={'init_sync({module: wasm_module})'} inline />; the
 				<a href="https://www.npmjs.com/package/@fuzdev/tsv-format-wasm">
 					<code>@fuzdev/tsv-format-wasm</code> readme
 				</a> shows the pattern.

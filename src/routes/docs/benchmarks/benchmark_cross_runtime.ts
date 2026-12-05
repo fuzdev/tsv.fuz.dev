@@ -17,8 +17,8 @@ export type BenchmarkRuntime = 'deno' | 'node' | 'bun';
 
 export interface CrossRuntimeRow {
 	group: string;
-	// From combined `version` 16, `tsv` / `tsv-wasm` name the default parse rows as
-	// well as the format ones, so a row is keyed on `group` + `name`, never the name alone.
+	// `tsv` / `tsv-wasm` name the default parse rows as well as the format ones, so a row is
+	// keyed on `group` + `name`, never the name alone.
 	name: string;
 	ops_per_second: Partial<Record<BenchmarkRuntime, number>>;
 	mean_ns: Partial<Record<BenchmarkRuntime, number>>;
@@ -57,8 +57,8 @@ export interface CrossRuntimeReport {
 	// Per-runtime deltas smaller than the combined measurement noise of the two means
 	// they divide — the cells that are NOT runtime effects, despite this report's
 	// subject being exactly those deltas. Each side's noise is the spread of its
-	// row's pass means where the row was timed in several fresh processes (combined
-	// `version` 18+), else its cleaned cv (see `WithinNoiseCell.basis`). `[]` when every delta exceeds its
+	// row's pass means where the row was timed in several fresh processes, else its
+	// cleaned cv (see `WithinNoiseCell.basis`). `[]` when every delta exceeds its
 	// noise. Unlike every other field here it qualifies a number the report already
 	// prints rather than adding one. Rendered as a `≈` on the ratio cell (see
 	// `is_ratio_within_noise`).
@@ -97,9 +97,9 @@ export interface CrossRuntimeReport {
 	}>;
 	// The build the native rows measured (the first sibling's `native_build`), and whether
 	// the siblings disagree — not every one loaded the same stamp's profile-guided library.
-	// Absent before combined `version` 19; the shape tests forbid a mixed committed report.
-	native_build?: NativeBuild | null;
-	mixed_native_build?: boolean;
+	// The shape tests forbid a mixed committed report.
+	native_build: NativeBuild | null;
+	mixed_native_build: boolean;
 	rows: Array<CrossRuntimeRow>;
 }
 
@@ -146,9 +146,8 @@ export interface WithinNoiseCell {
 	delta: number;
 	noise: number;
 	// What each side's noise was read from, in `runtimes` order: `passes` (the spread
-	// of the row's pass means) or `sweeps` (its cleaned cv). Absent before combined
-	// `version` 18, where every side was `sweeps`. Not rendered.
-	basis?: Array<'passes' | 'sweeps'>;
+	// of the row's pass means) or `sweeps` (its cleaned cv). Not rendered.
+	basis: Array<'passes' | 'sweeps'>;
 	// Each side's count in its `basis` unit — passes, or cleaned sweeps — in
 	// `runtimes` order (an array, not a pair, for the same JSON-import reason). Not
 	// rendered.
@@ -168,8 +167,8 @@ export interface UnstableCell {
 	cv_raw: number | null;
 	drift: number | null;
 	// The row's slowest pass mean over its fastest, minus one — each pass a fresh
-	// process. Absent before combined `version` 17.
-	pass_spread?: number | null;
+	// process.
+	pass_spread: number | null;
 	/** The cleaned timing count behind the cv (`samples` in the composer's JSON). */
 	samples: number | null;
 }

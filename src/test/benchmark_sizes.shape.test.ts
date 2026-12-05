@@ -9,6 +9,7 @@ import {
 	OXFMT_WASM_LABEL,
 	RSVELTE_LABEL,
 	SIZE_CAPABILITY_BY_LABEL,
+	size_total_bytes,
 	TSV_NAPI_LABEL
 } from '#routes/docs/benchmarks/benchmark_sizes.ts';
 
@@ -69,7 +70,9 @@ describe('benchmarks.json binary sizes', () => {
 				// sort first — and is the default ratio anchor (the 1.0x row) unless the
 				// group holds tsv's published native build, which then anchors instead
 				const real = group.entries.filter((e) => !e.disabled);
-				const smallest = real.reduce((a, b) => (a.bytes <= b.bytes ? a : b));
+				const smallest = real.reduce((a, b) =>
+					size_total_bytes(a) <= size_total_bytes(b) ? a : b
+				);
 				assert.strictEqual(
 					group.entries[0]?.label,
 					smallest.label,
@@ -95,12 +98,21 @@ describe('benchmarks.json binary sizes', () => {
 		const combined = full?.entries.find((e) => e.label === OXC_FULL_LABEL);
 		assert.ok(combined, 'combined oxc entry missing from the native full toolchain');
 
-		// its bytes and gzip are the sum of oxc's separate parser and formatter builds
+		// its bytes and gzip, the binary's and the JS loader's, are the sum of oxc's separate
+		// parser and formatter builds
 		const oxc_parser = sizes.find((s) => s.label === 'oxc-parser (napi)');
 		const oxfmt = sizes.find((s) => s.label === 'oxfmt (napi)');
 		assert.ok(oxc_parser && oxfmt, 'source oxc builds missing');
 		assert.strictEqual(combined.bytes, oxc_parser.bytes + oxfmt.bytes);
 		assert.strictEqual(combined.gzip_bytes, oxc_parser.gzip_bytes! + oxfmt.gzip_bytes!);
+		assert.isDefined(oxc_parser.js_bytes, 'oxc-parser (napi) has its JS loader measured');
+		assert.isDefined(oxfmt.js_bytes, 'oxfmt (napi) has its JS loader measured');
+		assert.strictEqual(combined.js_bytes, oxc_parser.js_bytes! + oxfmt.js_bytes!);
+		assert.strictEqual(combined.js_gzip_bytes, oxc_parser.js_gzip_bytes! + oxfmt.js_gzip_bytes!);
+		assert.strictEqual(
+			size_total_bytes(combined),
+			size_total_bytes(oxc_parser) + size_total_bytes(oxfmt)
+		);
 		assert.strictEqual(combined.category, 'oxc');
 	});
 
@@ -124,7 +136,8 @@ describe('benchmarks.json binary sizes', () => {
 				.find((g) => g.capability === capability)
 				?.entries.find((e) => e.label === label);
 			assert(entry && !entry.disabled, `${target} ${capability}: ${label} missing`);
-			return entry.bytes;
+			// what the page ranks and bars: the binary plus the JS a consumer loads with it
+			return size_total_bytes(entry);
 		};
 		const PAIRS: Array<['browser' | 'native', string, string, string]> = [
 			['browser', 'full', 'tsv-wasm', 'biome (wasm)'],

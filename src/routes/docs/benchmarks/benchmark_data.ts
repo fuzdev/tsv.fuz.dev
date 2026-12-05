@@ -35,8 +35,8 @@ export interface BenchmarkBaseline {
 	// sources were present on the machine that produced the report.
 	corpus_sources: Array<CorpusSource>;
 	// The corpus by who wrote it — files and bytes per manifest `origin` (`own`, the
-	// author's code, or `third_party`) and language. Perf reports only; absent before
-	// `version` 22. Read by `is_own_code_held_out`.
+	// author's code, or `third_party`) and language. Perf reports only. Read by
+	// `is_own_code_held_out`.
 	corpus_by_origin?: Record<CorpusOrigin, Record<string, { files: number; bytes: number }>>;
 	// The exclusion caches the conformance view applied, by label, each its size —
 	// `null` for an absent one, which only a tolerated (`BENCH_ALLOW_MISSING=1`),
@@ -57,8 +57,8 @@ export interface BenchmarkBaseline {
 	// reports only (the perf surface is 100% by construction).
 	coverage_by_source?: Record<string, Record<string, Record<string, SourceCoverageCell>>>;
 	// How many of each reject set's must-reject inputs each row refused, `group → set path →
-	// impl → cell` — rendered by `conformance_data.ts`'s `derive_rejection_matrix`. Full
-	// conformance reports from `version` 26 only.
+	// impl → cell` — rendered by `conformance_data.ts`'s `derive_rejection_matrix`. Conformance
+	// reports only.
 	rejection_by_source?: Record<string, Record<string, Record<string, RejectionCell>>>;
 	// Artifacts the size table reached for and didn't find. That table's
 	// COMPOSITION varies by the producing machine — a row exists only for a built
@@ -88,15 +88,14 @@ export interface BenchmarkBaseline {
 	omissions?: Array<GroupOmissions>;
 	// How far two fresh processes of the SAME row sat apart, over every pass pair of
 	// every timed row — a process-level A/A, and the bound to read a small ratio
-	// against. `null` on a coverage-only or one-pass run; absent before `version` 21,
-	// when every row was timed once in one shared process.
-	process_noise?: ProcessNoise | null;
+	// against. `null` on a coverage-only or one-pass run.
+	process_noise: ProcessNoise | null;
 	// The child processes (by label) that wrote their result and then hung in their
-	// own teardown and were killed — their results stand. `[]` when healthy; absent
-	// before `version` 21. Not rendered, kept for parity.
-	exit_hangs?: Array<string>;
-	// The build the native tsv rows measured — see `NativeBuild`. Absent before `version` 23.
-	native_build?: NativeBuild;
+	// own teardown and were killed — their results stand. `[]` when healthy. Not rendered,
+	// kept for parity.
+	exit_hangs: Array<string>;
+	// The build the native tsv rows measured — see `NativeBuild`.
+	native_build: NativeBuild;
 }
 
 /**
@@ -282,7 +281,7 @@ export const corpus_source_url = (source: CorpusSource): string | undefined =>
 	source.repo ? corpus_repo_ref_url(source.repo) : undefined;
 
 export interface BaselineEntry {
-	// From `version` 20 tsv's parse rows are named for its packages' API: the default
+	// tsv's parse rows are named for its packages' API: the default
 	// span-only parse is `tsv` / `tsv-wasm` (the format rows' names) and
 	// `{locations: true}` is `tsv+locations` / `tsv-wasm+locations`, so a name
 	// identifies a row only together with its `group`.
@@ -294,7 +293,7 @@ export interface BaselineEntry {
 	// (`derive_benchmark_groups`) reads these, so the nulls are unreachable there
 	// but must be expressed for the shared cast to stay sound.
 	//
-	// From `version` 21 every row is timed in several fresh processes (`passes`) and
+	// Every row is timed in several fresh processes (`passes`) and
 	// pooled: `mean_ns` / `ops_per_second` are the passes' cleaned means weighted
 	// equally; `cv`, `std_dev_ns` and `min_ns` are over every pass's cleaned sweeps,
 	// so `cv` includes the variation between processes; the percentiles, `max_ns`
@@ -319,12 +318,12 @@ export interface BaselineEntry {
 	// the protocol the row ran under, and a hash of the timed path set. `null` on an
 	// untimed row.
 	cv_raw: number | null;
-	// From `version` 21: the within-pass drift furthest from zero (a shift BETWEEN
+	// The within-pass drift furthest from zero (a shift BETWEEN
 	// passes is `pass_spread`'s).
 	drift: number | null;
 	raw_sample_size: number | null;
 	outlier_ratio: number | null;
-	// From `version` 21 both are per PASS: a floor-bound row's `raw_sample_size` is
+	// Both are per PASS: a floor-bound row's `raw_sample_size` is
 	// `min_iterations × passes`, and `warmup_iterations` is the fewest any pass ran
 	// (each warms for a count and a wall-time floor).
 	warmup_iterations: number | null;
@@ -333,13 +332,13 @@ export interface BaselineEntry {
 	// figures `mean_ns` is the mean of), and how far apart they sat — the slowest
 	// over the fastest, minus one: a level that depends on the process the row was
 	// drawn in, which every in-process reading reports as quiet. `null` on an untimed
-	// row; absent before `version` 21.
-	passes?: number | null;
-	pass_mean_ns?: Array<number> | null;
-	pass_spread?: number | null;
-	// The JS heap the row's warmup began from (from `version` 21 the median over its
-	// passes), which shows whether two runs of a row started from the same place; not
-	// rendered. `null` on an untimed row.
+	// row.
+	passes: number | null;
+	pass_mean_ns: Array<number> | null;
+	pass_spread: number | null;
+	// The JS heap the row's warmup began from (the median over its passes), which shows
+	// whether two runs of a row started from the same place; not rendered. `null` on an
+	// untimed row.
 	settled_heap_bytes: number | null;
 	files_iterated_digest: string | null;
 	// Per-implementation preflight coverage: files this impl processed / the
@@ -355,7 +354,7 @@ export interface BaselineEntry {
 	// nodes (`drop_in_superset`), a `start`/`end`-only tree (`span_only`), the tool's
 	// own dialect or reduction (`own_shape`), or nothing materialized (`none`). Most of a parse row's time is
 	// building that product, so a ratio between two rows integrates it
-	// (`is_payload_matched`). Read in the row's group's language from `version` 20
+	// (`is_payload_matched`). Read in the row's group's language
 	// (`parseCss` emits no `loc`, so the CSS reference row is `span_only`). `null` on
 	// format rows.
 	payload: PayloadTier | null;
@@ -417,10 +416,10 @@ export interface BinarySize {
 	// Gzipped on-disk size (≈ npm-tarball wire size); `null` when `gzip` was
 	// unavailable on the machine that generated the baseline.
 	gzip_bytes: number | null;
-	// tsv's own native rows only, from `version` 23: `pgo` for the profile-guided library the
+	// tsv's own native rows only: `pgo` for the profile-guided library the
 	// native rows time, `plain` for the subset builds sized but never timed. Not rendered.
 	build?: 'pgo' | 'plain';
-	// From `version` 26: the JS a consumer loads beside the binary, a minified bundle of the
+	// The JS a consumer loads beside the binary, a minified bundle of the
 	// row's JS entry, raw and gzipped. Absent on a row with none (a bare binary, the `js`
 	// rows, which are their JS). A row's whole set is `bytes + js_bytes` — `size_total_bytes`.
 	js_bytes?: number;
@@ -753,8 +752,7 @@ export const UNSTABLE_PASS_SPREAD_THRESHOLD = 0.05;
  * Below this many raw timings a pass the raw cv counts too: with few samples one
  * deviant sweep is a real share of the row; with hundreds it is an isolated pause
  * the cleaner rightly removes, and `drift` (a median-based level shift) is the
- * detector. Per pass because it asks about one process's series — a report before
- * `version` 21 is one pass.
+ * detector. Per pass because it asks about one process's series.
  */
 const RAW_CV_SAMPLE_CEILING = 30;
 
@@ -895,13 +893,12 @@ export type CorpusOrigin = 'own' | 'third_party';
 
 /**
  * Whether the native tsv rows time a profile-guided build — the build tsv ships natively.
- * False for a report without `native_build` (before `version` 23) or whose native rows
- * loaded bytes the bench's PGO stamp doesn't name.
+ * False for a report whose native rows loaded bytes the bench's PGO stamp doesn't name.
  *
  * @param baseline - the perf report
  */
 export const is_native_build_profile_guided = (baseline: BenchmarkBaseline): boolean =>
-	baseline.native_build?.build === 'pgo';
+	baseline.native_build.build === 'pgo';
 
 /**
  * Whether the timed corpus leaves out the author's own code because the profile-guided
@@ -914,7 +911,7 @@ export const is_native_build_profile_guided = (baseline: BenchmarkBaseline): boo
 export const is_own_code_held_out = (baseline: BenchmarkBaseline): boolean => {
 	const by_origin = baseline.corpus_by_origin;
 	const native_build = baseline.native_build;
-	if (!by_origin || !native_build?.training) return false;
+	if (!by_origin || !native_build.training) return false;
 	const own_bytes = Object.values(by_origin.own).reduce((sum, c) => sum + c.bytes, 0);
 	return (
 		own_bytes === 0 &&
@@ -961,8 +958,7 @@ export interface SweepStats {
 	/** The bench's sweep floor per pass — every row's, alike. */
 	floor: number | undefined;
 	/**
-	 * How many fresh processes each row was timed in — `undefined` on a report from
-	 * before passes (`version` < 21), where every row was timed once in one process.
+	 * How many fresh processes each row was timed in — `undefined` when no row was timed.
 	 */
 	passes: number | undefined;
 	/** The span of cleaned timing counts the report kept per row, pooled over its passes. */

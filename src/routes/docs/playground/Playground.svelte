@@ -15,16 +15,19 @@
 	// so the wasm (over a megabyte gzipped) lands in its own chunk, fetched the first time this
 	// component mounts and never pulled into `/docs` or the prerendered HTML. The parser
 	// is the package's `/parse` subpath, over the same wasm instance, so the root's
-	// `init` and `reinstantiate` serve it too.
-	let tsv: typeof import('@fuzdev/tsv-wasm') | null = $state(null);
-	let tsv_parse: typeof import('@fuzdev/tsv-wasm/parse') | null = $state(null);
+	// `init` and `reinstantiate` serve it too. The two load together, so they are one value.
+	interface Loaded {
+		tsv: typeof import('@fuzdev/tsv-wasm');
+		parse: typeof import('@fuzdev/tsv-wasm/parse');
+	}
+	let loaded: Loaded | null = $state(null);
 	let load_error: string | null = $state(null);
 
 	// the editable source — starts as the deliberately-unformatted example so the
 	// formatted pane visibly cleans it up
 	let source = $state(playground_example);
 
-	const ready = $derived(tsv !== null && tsv_parse !== null);
+	const ready = $derived(loaded !== null);
 
 	// A tsv call's outcome: its string result, or its error's message.
 	type Outcome = { value: string; error: null } | { value: null; error: string };
@@ -36,41 +39,43 @@
 		error: `${error.message}\n${error.frame}`
 	});
 
-	// An out-of-bounds engine trap throws this message, and unlike a parse error it can
-	// poison the instance: later calls may throw the same thing. Deep nesting no
-	// longer reaches it — the parsers refuse it as an ordinary error.
-	const WASM_TRAP_MESSAGE = 'memory access out of bounds';
+	// A parse or format error comes back in the call's result, so a throw is an engine
+	// failure — an out-of-bounds trap, a `RangeError` from exhausting the stack (the
+	// parsers refuse deep nesting as an ordinary error, but a smaller stack than the
+	// default can still reach it), or a panic — and any of them can poison the instance,
+	// so every throw swaps in a fresh one. A misuse, or a source holding a lone surrogate,
+	// throws a `TypeError`: an input error, not an engine failure.
+	const engine_failed = (err: unknown): boolean => !(err instanceof TypeError);
 
 	// Run a tsv call, capturing a thrown error as a message; `null` until the wasm
-	// loads. A parse error comes back in the call's result, so only an engine failure
-	// like the trap throws. Lets `formatted` and `ast` share one shape and recompute
-	// as `source` changes — no blur or button.
-	const run = (fn: (t: NonNullable<typeof tsv>) => Outcome): Outcome | null => {
-		if (!tsv) return null;
+	// loads. Lets `formatted` and `ast` share one shape and recompute as `source`
+	// changes — no blur or button.
+	const run = (fn: (l: Loaded) => Outcome): Outcome | null => {
+		if (!loaded) return null;
 		try {
-			return fn(tsv);
+			return fn(loaded);
 		} catch (err) {
 			const message = to_error_message(err);
-			if (!message.includes(WASM_TRAP_MESSAGE)) return { value: null, error: message };
+			if (!engine_failed(err)) return { value: null, error: message };
 			// swap in a fresh instance, or the editor stays dead until a reload
 			let reloaded = true;
 			try {
-				tsv.reinstantiate();
+				loaded.tsv.reinstantiate();
 			} catch {
 				reloaded = false;
 			}
 			return {
 				value: null,
 				error: reloaded
-					? "tsv's wasm engine trapped on this input and was reloaded."
-					: "tsv's wasm engine trapped on this input and could not be reloaded; refresh the page."
+					? `tsv's wasm engine failed on this input (${message}) and was reloaded.`
+					: `tsv's wasm engine failed on this input (${message}) and could not be reloaded; refresh the page.`
 			};
 		}
 	};
 
 	const formatted = $derived.by(() =>
-		run((t) => {
-			const result = t.format_svelte(source);
+		run(({ tsv }) => {
+			const result = tsv.format_svelte(source);
 			return result.ok ? { value: result.code, error: null } : to_outcome_error(result.error);
 		})
 	);
@@ -93,9 +98,8 @@
 	// until `{locations: true}` asks for line and column on every node
 	let locations = $state(false);
 	const ast = $derived.by(() =>
-		run(() => {
-			if (!tsv_parse) return { value: null, error: 'tsv is still loading' };
-			const result = tsv_parse.parse_svelte(ast_source, { locations });
+		run(({ parse }) => {
+			const result = parse.parse_svelte(ast_source, { locations });
 			return result.ok
 				? { value: JSON.stringify(result.ast, null, 2), error: null }
 				: to_outcome_error(result.error);
@@ -129,8 +133,7 @@
 				]);
 				await mod.init();
 				if (cancelled) return;
-				tsv = mod;
-				tsv_parse = parse_mod;
+				loaded = { tsv: mod, parse: parse_mod };
 			} catch (err) {
 				if (!cancelled) load_error = to_error_message(err);
 			}

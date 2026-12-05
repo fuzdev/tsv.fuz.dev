@@ -43,7 +43,7 @@ export interface ConformanceGroup {
  * tests, so tsv's harness omits that row there. Keying on `yuku-parser` would
  * silently drop the engine.
  */
-const CONFORMANCE_ENGINE_NAMES: Record<string, string> = {
+export const CONFORMANCE_ENGINE_NAMES: Record<string, string> = {
 	'svelte/compiler': 'svelte/compiler',
 	'acorn-typescript': 'acorn-typescript',
 	tsv: 'tsv',
@@ -390,8 +390,8 @@ export interface RejectionMatrix {
 
 /**
  * Derives the must-reject table for one coverage matrix's group: a row per reject set, a
- * column per engine in the coverage matrix's order. `undefined` when the report carries no
- * reject sets for the group (a report before `version` 26, or a group with none).
+ * column per engine in the coverage matrix's order. `undefined` for a group with no reject sets
+ * (Svelte and CSS carry none).
  */
 export const derive_rejection_matrix = (
 	baseline: BenchmarkBaseline,

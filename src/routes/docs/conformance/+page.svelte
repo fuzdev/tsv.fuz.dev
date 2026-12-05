@@ -42,8 +42,8 @@
 	const rejection_matrices = conformance_matrices.flatMap(
 		(matrix) => derive_rejection_matrix(conformance_json, matrix) ?? []
 	);
-	// tsv's share of test262's parse-error tests, quoted in the coverage notes; `undefined`
-	// for a report that carries no reject sets
+	// tsv's share of test262's parse-error tests, quoted in the coverage notes (the shape
+	// test holds every reject set to the report, so the clause is never empty in practice)
 	const tsv_test262_rejection = rejection_matrices
 		.map((matrix) => rejection_cell(matrix, REJECTION_SET_TEST262, 'tsv'))
 		.find((cell) => cell !== undefined);
@@ -61,15 +61,16 @@
 	{#if at_root}
 		<section>
 			<p>
-				The <TomeLink slug="conformance" /> page compares parser coverage on edge-case test suites.
+				The <TomeLink slug="conformance" /> page compares which files each parser accepts and
+				rejects on edge-case test suites.
 			</p>
 		</section>
 	{:else}
 		<section>
 			<p>
 				Where the <TomeLink slug="benchmarks" /> measure performance on real-world code, this page
-				compares one aspect of parser correctness — which files each parser accepts — on
-				<a href="#{docs_slugify(CORPUS_SECTION_TITLE)}">edge-case test suites</a>.
+				compares one aspect of parser correctness — which files each parser accepts, and which it
+				rejects — on <a href="#{docs_slugify(CORPUS_SECTION_TITLE)}">edge-case test suites</a>.
 			</p>
 		</section>
 
@@ -135,44 +136,41 @@
 			<BenchmarksMeta baseline={conformance_json} version_keys={CONFORMANCE_VERSION_KEYS} />
 		</TomeSection>
 
-		{#if rejection_matrices.length > 0}
-			<TomeSection>
-				<TomeSectionHeader text={REJECTION_SECTION_TITLE} />
-				<p>
-					Coverage counts what a parser accepts, so it rewards accepting too much. These tables
-					count the other side: how many files each parser rejects among inputs that every correct
-					parser must reject.
-				</p>
-				<RejectionTable matrices={rejection_matrices} />
-				<aside class="mb_xl5">
-					<p>Notes:</p>
-					<ul>
-						<li>
-							The dimmed <code>+n</code> beside a percentage is the number of files accepted that
-							should have been rejected. A dimmed <code>100%</code> marks the parser that chose the
-							set: the TypeScript compiler cases are the ones <code>tsc</code>'s own parser rejects,
-							so its 100% is by construction.
-						</li>
-						<li>
-							test262's parse-error tests mix grammar errors with early errors, the static rules (a
-							duplicate parameter in strict code, <code>let</code> as a lexical name) that a parser
-							may check after parsing, and test262 doesn't say which is which. A parser that defers
-							early errors, as tsv does, rejects only part of this set by design. So does
-							<code>tsc</code>: its parser takes no goal and leaves both early errors and the
-							module-only rules to its binder and checker, so its column counts only what the parser
-							itself refuses. Each test parses at the goal it declares, behind
-							<code>"use strict";</code> where it is an error only in strict code, and the set
-							leaves out what the coverage set does (Annex B and the other tests outside tsv's
-							scope).
-						</li>
-						<li>
-							The two sets are kept apart from the coverage tables, and from each other, rather than
-							blended into one score: they differ in size and in what they test.
-						</li>
-					</ul>
-				</aside>
-			</TomeSection>
-		{/if}
+		<TomeSection>
+			<TomeSectionHeader text={REJECTION_SECTION_TITLE} />
+			<p>
+				Coverage counts what a parser accepts, so it rewards accepting too much. These tables count
+				the other side: how many files each parser rejects among inputs that every correct parser
+				must reject.
+			</p>
+			<RejectionTable matrices={rejection_matrices} />
+			<aside class="mb_xl5">
+				<p>Notes:</p>
+				<ul>
+					<li>
+						The dimmed <code>+n</code> beside a percentage is the number of files accepted that
+						should have been rejected. A dimmed <code>100%</code> marks the parser that chose the
+						set: the TypeScript compiler cases are the ones <code>tsc</code>'s own parser rejects,
+						so its 100% is by construction.
+					</li>
+					<li>
+						test262's parse-error tests mix grammar errors with early errors, the static rules (a
+						duplicate parameter in strict code, <code>let</code> as a lexical name) that a parser
+						may check after parsing, and test262 doesn't say which is which. A parser that defers
+						early errors, as tsv does, rejects only part of this set by design. So does
+						<code>tsc</code>: its parser takes no goal and leaves both early errors and the
+						module-only rules to its binder and checker, so its column counts only what the parser
+						itself refuses. Each test parses at the goal it declares, behind
+						<code>"use strict";</code> where it is an error only in strict code, and the set leaves
+						out what the coverage set does (Annex B and the other tests outside tsv's scope).
+					</li>
+					<li>
+						The two sets are kept apart from the coverage tables, and from each other, rather than
+						blended into one score: they differ in size and in what they test.
+					</li>
+				</ul>
+			</aside>
+		</TomeSection>
 
 		<TomeSection>
 			<TomeSectionHeader text={CORPUS_SECTION_TITLE} />
