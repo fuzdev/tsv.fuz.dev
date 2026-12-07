@@ -447,14 +447,6 @@ describe('prose ratios resolve', () => {
 		assert.isAbove(counts.standalone_css, 0);
 	});
 
-	test("the parse note on oxc-parser's wasm row running an older release reads the report", () => {
-		// "oxc-parser's wasm row runs an older release than its native row ... so the wasm-vs-wasm
-		// pairing crosses oxc versions" — the bindings re-aligning makes the note a fiction
-		const { versions } = benchmarks_json;
-		assert.isDefined(versions.oxc_parser_wasm);
-		assert.notStrictEqual(versions.oxc_parser_wasm, versions.oxc_parser, 'bindings re-aligned');
-	});
-
 	test('Prettier is a slow row in every format group, as Benchmarking details says', () => {
 		// "Rows that run fewer than twice that floor, Prettier in every format group" — the
 		// slow rows themselves are no longer listed, so this sentence is all the prose says

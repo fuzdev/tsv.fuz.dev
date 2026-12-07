@@ -37,8 +37,8 @@ export interface ConformanceGroup {
  * duplicates are dropped and the default `tsv` row stands in for tsv.
  *
  * Which binding stands in is therefore arbitrary — except for oxc, whose wasm
- * binding is pinned to an older release, so only the native row is the current
- * engine.
+ * binding has its own pin and can be held back a release, so the native row
+ * stands in as the current engine.
  */
 export const CONFORMANCE_ENGINE_NAMES: Record<string, string> = {
 	'svelte/compiler': 'svelte/compiler',

@@ -167,6 +167,10 @@
 	// apart from the pin the svelte/compiler row runs — said only while the two differ
 	const svelte_version = benchmarks_json.versions.svelte;
 	const rsvelte_svelte_target = benchmarks_json.versions.rsvelte_parse_svelte_target;
+	// the oxc wasm binding is pinned apart from oxc-parser and can be held back a release
+	const oxc_versions_split =
+		benchmarks_json.versions.oxc_parser_wasm !== undefined &&
+		benchmarks_json.versions.oxc_parser_wasm !== benchmarks_json.versions.oxc_parser;
 
 	// The end-to-end CLI claims the TLDR quotes, from the formatter-comparison report;
 	// the CLI section computes its own. tsv through its Node dispatcher against the other
@@ -287,8 +291,9 @@
 					faster than tsv (see
 					<a href="#{docs_slugify(PARSE_SECTION_TITLE)}">{PARSE_SECTION_TITLE}</a>). With
 					<code>{'{locations: true}'}</code>, which adds acorn's per-node line/column
-					<code>loc</code>, it is ~{parse_ts_vs_acorn} faster than acorn-typescript, the parser it
-					can replace, and still ahead of oxc-parser's JSON path and swc, whose ASTs carry none.
+					<code>loc</code>, it is ~{parse_ts_vs_acorn} faster than
+					acorn-typescript{instability_note('parse_ts_vs_acorn')}, the parser it can replace, and
+					still ahead of oxc-parser's JSON path and swc, whose ASTs carry none.
 				</li>
 				<li>
 					Parsing Svelte with <code>{'{locations: true}'}</code>, whose <code>loc</code> is a
@@ -463,11 +468,13 @@
 						Biome is grayed out in every parse group: its API returns the syntax tree only as
 						strings. Oxc and swc are grayed out in CSS: neither ships a CSS parse binding.
 					</li>
-					<li>
-						oxc-parser's wasm row runs an older release than its native row, so the wasm-vs-wasm
-						pairing crosses Oxc versions (both listed under
-						<a href="#{docs_slugify(DETAILS_SECTION_TITLE)}">{DETAILS_SECTION_TITLE}</a>).
-					</li>
+					{#if oxc_versions_split}
+						<li>
+							oxc-parser's wasm row runs a different release than its native row, so the
+							wasm-vs-wasm pairing crosses Oxc versions (both listed under
+							<a href="#{docs_slugify(DETAILS_SECTION_TITLE)}">{DETAILS_SECTION_TITLE}</a>).
+						</li>
+					{/if}
 					<li>
 						rsvelte returns Svelte's own AST (<code>loc</code> on JS nodes, plus
 						<code>name_loc</code>) as JSON, so it compares against <code>+locations</code>. Its

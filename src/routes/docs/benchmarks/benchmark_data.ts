@@ -371,8 +371,8 @@ export interface BaselineVersions {
 	prettier_svelte: string;
 	oxc_parser?: string;
 	// `@oxc-parser/binding-wasm32-wasi` — the binding behind the `oxc-parser-wasm`
-	// row, pinned apart from `oxc-parser` (its newer versions fail to load), so the
-	// two can differ.
+	// row, its own pin beside `oxc-parser`'s: the two move together but split when
+	// the binding is held back, so they can differ.
 	oxc_parser_wasm?: string;
 	oxfmt?: string;
 	// `yuku` (its default core, the N-API addon) and `@yuku-toolchain/wasm` (the wasm

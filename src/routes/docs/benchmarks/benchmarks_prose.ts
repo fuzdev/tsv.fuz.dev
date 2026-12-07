@@ -65,6 +65,7 @@ export const UNRENDERED_PAIRS: ReadonlySet<InProcessPairKey> = new Set([
  * in the copy.
  */
 export const INSTABILITY_NOTED: ReadonlySet<InProcessPairKey> = new Set([
+	'parse_ts_vs_acorn',
 	'parse_ts_vs_oxc_raw',
 	'parse_svelte_vs_compiler',
 	'parse_svelte_vs_rsvelte'
