@@ -1,4 +1,4 @@
-import{F as e,N as t,bt as n,ht as r,it as i,mt as a,nt as o,tt as s,yt as c}from"./DueBUEi8.js";import{i as l,t as u}from"./CHEniVGi.js";import{t as d}from"./_WE_nYit.js";import{n as f,t as p}from"./bK-r7Jky.js";import{n as m}from"./BTMT79Bc.js";import{t as h}from"./BkV94Uvg.js";import{n as g}from"./CRoEIyQu.js";var _=`import { format_svelte, strip_typescript } from '@fuzdev/tsv';
+import{F as e,N as t,bt as n,ht as r,it as i,mt as a,nt as o,tt as s,yt as c}from"./DueBUEi8.js";import{i as l,t as u}from"./DgwGUozb.js";import{t as d}from"./_WE_nYit.js";import{n as f,t as p}from"./B1X0MuR5.js";import{n as m}from"./Da1yhqP6.js";import{t as h}from"./D0zq6KMV.js";import{n as g}from"./DBAslfmn.js";var _=`import { format_svelte, strip_typescript } from '@fuzdev/tsv';
 import { parse_svelte, type Root } from '@fuzdev/tsv/parse';
 
 const formatted = format_svelte('<script>\\nconst   x=1\\n<\/script>');
