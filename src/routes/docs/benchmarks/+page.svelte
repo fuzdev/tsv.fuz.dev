@@ -232,14 +232,14 @@
 		<section>
 			<p>
 				tsv is a Rust toolchain for parsing and formatting TypeScript/JS, CSS, and Svelte
-				(<a href="https://github.com/fuzdev/tsv">source code</a>). Its formatter closely follows
-				<a href="https://prettier.io/">Prettier</a> and borrows its architectural patterns — with
-				gratitude and credit to the
+				(<a href="https://github.com/fuzdev/tsv">source code</a>). Its formatter follows
+				<a href="https://prettier.io/">Prettier</a> for most choices and borrows its architectural
+				patterns, with gratitude and credit to the
 				<a href="https://github.com/prettier/prettier/graphs/contributors">
 					Prettier contributors
 				</a>. After correctness, tsv prioritizes performance and efficiency: this page measures its
-				speed and size on real-world code, and the <TomeLink slug="conformance" /> page compares
-				which files each parser accepts and rejects on edge-case test suites.
+				speed, size, and memory usage on real-world code, and the <TomeLink slug="conformance" />
+				page compares parsers on edge-case test suites.
 			</p>
 			<p>
 				This page compares tsv to Prettier and the JS parsers it can replace (Svelte's and
