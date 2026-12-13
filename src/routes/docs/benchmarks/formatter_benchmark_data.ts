@@ -184,7 +184,7 @@ export const FormatterBenchmarks = s.object({
 	 * `@fuzdev/tsv` installs, or a local build through `TSV_BIN`, dated by its
 	 * mtime (`null` when it couldn't be read).
 	 */
-	tsv_binary: s.variant('source', [
+	tsv_binary: s.tagged_union('source', [
 		s.object({ source: s.literal('package'), package: NonEmptyString }),
 		s.object({ source: s.literal('TSV_BIN'), built: s.nullable(NonEmptyString) })
 	]),
