@@ -40,7 +40,7 @@ if (result.ok) {
 }
 
 const refused = strip_typescript('enum Color { Red }');
-if (!refused.ok && refused.error.kind === 'unsupported') {
+if (!refused.ok && refused.error.kind === 'refused') {
 	refused.error.construct; // 'enum'
 }`;
 
@@ -49,9 +49,9 @@ export const imports_example = `import { parse_imports_svelte } from '@fuzdev/ts
 const result = parse_imports_svelte('<script>\\n\\timport Button from "./Button.svelte";\\n</script>');
 if (result.ok) {
 	result.hasModuleSyntax; // true
-	result.imports[0]?.kind; // 'static'
-	result.imports[0]?.specifier?.value; // './Button.svelte'
-	result.imports[0]?.typeOnly; // null, or 'statement' / 'specifiers' for a type-only request
+	result.records[0]?.kind; // 'static'
+	result.records[0]?.specifier?.value; // './Button.svelte'
+	result.records[0]?.typeOnly; // null, or 'statement' / 'specifiers' for a type-only request
 }`;
 
 export const locations_example = `import { parse_typescript, create_locator } from '@fuzdev/tsv-parse-wasm';

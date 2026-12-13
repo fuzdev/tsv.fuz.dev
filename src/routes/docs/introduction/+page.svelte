@@ -123,9 +123,10 @@
 				<code>.prettierignore</code>; outside one, only <code>.formatignore</code>. Files format in
 				parallel (<code>--jobs N</code> sets the count). <code>--content</code> or
 				<code>--stdin</code> with <code>--parser svelte|typescript|css</code> formats or parses a
-				string to stdout. <code>--source-type script|module</code> names the TypeScript parse goal
-				(for a string, and for <code>parse</code> paths); without it, <code>format</code> and
-				<code>strip</code> parse as a module and retry as a script.
+				string to stdout, never beside a path or each other.
+				<code>--source-type script|module</code> names the TypeScript parse goal (for a string, and
+				for <code>parse</code> paths); without it, <code>format</code> and <code>strip</code> parse
+				as a module and retry as a script.
 			</p>
 			<p>
 				Exit codes: <code>format</code> exits 0 when clean, 1 when <code>--check</code> finds a
@@ -235,11 +236,12 @@
 			<Code lang="ts" content={error_example} />
 			<p>
 				Its type is <code>TsvParseError</code>, and every error type extends <code>TsvError</code>.
-				Two other kinds share its shape: the type stripper's
-				<Code lang="ts" content="kind: 'unsupported'" inline /> (below), and
-				<Code lang="ts" content="kind: 'refused'" inline /> (<code>FormatRefusedError</code>), which
-				<code>format_svelte</code> returns for a rare source it parses but can't format without
-				changing its meaning.
+				Two other kinds share its shape. <Code lang="ts" content="kind: 'refused'" inline /> is a
+				source that parses but can't be handled safely: the type stripper's
+				<code>StripRefusedError</code> (below), and <code>FormatRefusedError</code>, which
+				<code>format_svelte</code> returns for a rare source it can't format without changing its
+				meaning. <Code lang="ts" content="kind: 'too_deep'" inline /> (<code>TooDeepError</code>) is
+				a source nested past tsv's depth limits.
 			</p>
 			<p>
 				A bad argument — a source that isn't a string, an unknown option — still throws a
@@ -275,9 +277,8 @@
 				<code>@fuzdev/tsv-wasm</code>, blanks every type to whitespace, so the JS keeps the
 				TypeScript's lines and columns and needs no source map. TypeScript that blanking can't
 				erase, like an <code>enum</code> or a parameter property, is refused rather than
-				transformed, returned as an error with
-				<Code lang="ts" content="kind: 'unsupported'" inline /> and the refused
-				<code>construct</code>:
+				transformed, returned as an error with <Code lang="ts" content="kind: 'refused'" inline />
+				and the refused <code>construct</code>:
 			</p>
 			<Code lang="ts" content={strip_example} />
 			<p>
@@ -339,7 +340,7 @@
 					Svelte's own <code>loc</code> departs from them.
 				</li>
 				<li>
-					<Code lang="ts" content="reconstruct_locations(ast, source)" inline /> runs the same walk
+					<Code lang="ts" content="reconstruct_locations(source, ast)" inline /> runs the same walk
 					over a tree you already hold, mutating it in place; it appends <code>loc</code> and
 					<code>name_loc</code> as each node's last keys, where
 					<Code lang="ts" content={'{locations: true}'} inline /> places them right after

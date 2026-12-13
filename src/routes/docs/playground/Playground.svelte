@@ -9,6 +9,7 @@
 	import CopyToClipboard from '@fuzdev/fuz_ui/CopyToClipboard.svelte';
 	import { to_error_message } from '@fuzdev/fuz_util/error.ts';
 
+	import { stringify_ast } from './playground_ast.ts';
 	import { playground_example } from './playground_example.ts';
 
 	// `@fuzdev/tsv-wasm` is loaded lazily, in the browser only — a dynamic import
@@ -101,7 +102,7 @@
 		run(({ parse }) => {
 			const result = parse.parse_svelte(ast_source, { locations });
 			return result.ok
-				? { value: JSON.stringify(result.ast, null, 2), error: null }
+				? { value: stringify_ast(result.ast), error: null }
 				: to_outcome_error(result.error);
 		})
 	);

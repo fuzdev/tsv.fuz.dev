@@ -66,7 +66,7 @@ src/
 │       ├── +page.svelte      # Docs index (DocsContent)
 │       ├── tomes.ts          # Docs structure (introduction, playground, benchmarks, conformance)
 │       ├── introduction/     # Introduction page (install + usage; code samples in introduction_examples.ts)
-│       ├── playground/       # Interactive playground (Playground.svelte + playground_example.ts; lazy @fuzdev/tsv-wasm)
+│       ├── playground/       # Interactive playground (Playground.svelte + playground_example.ts + playground_ast.ts, the AST pane's JSON; lazy @fuzdev/tsv-wasm)
 │       ├── conformance/      # Parse-conformance page: its report (conformance.json + conformance.ts), conformance_data.ts, ConformanceTable.svelte and RejectionTable.svelte; builds on the benchmarks modules
 │       └── benchmarks/       # Benchmarks page: its JSON reports, the benchmark_*.ts / benchmarks_*.ts modules, the .gen.json.ts for the CLI harness, and the Benchmarks*.svelte visualizations (see Benchmarks below)
 └── test/
