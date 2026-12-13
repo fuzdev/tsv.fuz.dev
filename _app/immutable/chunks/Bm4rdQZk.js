@@ -158,10 +158,9 @@ import{A as e,B as t,D as n,F as r,N as i,P as a,R as o,S as s,St as c,V as l,W 
 							stylesheet, and one a tool rejects leaves every row's timed set (Biome refuses the
 							ones carrying Svelte's leading-combinator <code>:global(&gt; …)</code>)</li> <li>the same bytes are timed again inside the Svelte rows — rows are never summed, so
 							nothing counts twice</li></ul> </li> <li>Read every ratio here as "on this corpus", not as a universal figure.</li></ul> <!>`,1),_r=r(`<section><p>tsv is a Rust toolchain for parsing and formatting TypeScript/JS, CSS, and Svelte
-				(<a href="https://github.com/fuzdev/tsv">source code</a>). Its formatter closely follows <a href="https://prettier.io/">Prettier</a> and borrows its architectural patterns — with
-				gratitude and credit to the <a href="https://github.com/prettier/prettier/graphs/contributors">Prettier contributors</a>. After correctness, tsv prioritizes performance and efficiency: this page measures its
-				speed and size on real-world code, and the <!> page compares
-				which files each parser accepts and rejects on edge-case test suites.</p> <p>This page compares tsv to Prettier and the JS parsers it can replace (Svelte's and
+				(<a href="https://github.com/fuzdev/tsv">source code</a>). Its formatter follows <a href="https://prettier.io/">Prettier</a> for most choices and borrows its architectural
+				patterns, with gratitude and credit to the <a href="https://github.com/prettier/prettier/graphs/contributors">Prettier contributors</a>. After correctness, tsv prioritizes performance and efficiency: this page measures its
+				speed, size, and memory usage on real-world code, and the <!> page compares parsers on edge-case test suites.</p> <p>This page compares tsv to Prettier and the JS parsers it can replace (Svelte's and
 				acorn-typescript), and to Oxc and Biome, similar tools with more features, configurable
 				styles, and wider language support, and, as a CLI only, Bun's built-in formatter
 				(<code>bun fmt</code>). It also measures rsvelte, yuku, swc, dprint, Malva, markup_fmt, and
