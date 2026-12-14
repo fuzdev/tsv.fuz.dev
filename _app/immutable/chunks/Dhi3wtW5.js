@@ -142,7 +142,7 @@ if (parsed.ok) {
 				TypeScript)</li> <li>speed</li> <li>binary size and memory usage</li> <li>extensibility, modularity, reusability</li></ol> <p>Staying simple is an overarching goal. Feedback is welcome to help navigate these tradeoffs.</p> <p>See the <!> for measurements. Compared to Oxfmt and Biome, tsv
 			formats faster with smaller artifacts and less memory, but lacks their features,
 			extensibility, and broad language support. Parsing into JS, tsv's native addon is ahead of
-			Oxc's raw transfer but behind Yuku, whose WASM build is also ahead of tsv's under Node and
+			Oxc's raw transfer and about even with Yuku, whose WASM build is ahead of tsv's under Node and
 			Bun. One reason for tsv to exist is to help find the performance left on the table in the
 			Web's implementations.</p> <p>tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still
 			change. The parsers have good <!> on valid code, but negative
