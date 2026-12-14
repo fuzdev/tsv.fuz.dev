@@ -282,6 +282,34 @@ export const derive_cross_runtime_groups = (
 };
 
 /**
+ * How far apart two rows of one group sit at most across the report's runtimes, in
+ * either direction: the slower's mean time over the faster's, minus one. For prose
+ * that calls two tools about even rather than naming a leader.
+ *
+ * @returns the widest gap as a fraction, or `undefined` when any runtime lacks either
+ * row's time, since a bound over fewer runtimes than the copy names would understate it
+ */
+export const cross_runtime_max_gap = (
+	report: Pick<CrossRuntimeReport, 'runtimes' | 'rows'>,
+	group: string,
+	a: string,
+	b: string
+): number | undefined => {
+	const find = (name: string) => report.rows.find((r) => r.group === group && r.name === name);
+	const a_row = find(a);
+	const b_row = find(b);
+	if (!a_row || !b_row || report.runtimes.length === 0) return undefined;
+	let gap = 0;
+	for (const runtime of report.runtimes) {
+		const a_ns = a_row.mean_ns[runtime];
+		const b_ns = b_row.mean_ns[runtime];
+		if (!a_ns || !b_ns) return undefined;
+		gap = Math.max(gap, Math.max(a_ns, b_ns) / Math.min(a_ns, b_ns) - 1);
+	}
+	return gap;
+};
+
+/**
  * The combined report's unstable cells, in the site's runtime column order.
  */
 export const derive_unstable_cells = (report: CrossRuntimeReport): Array<UnstableCell> => {

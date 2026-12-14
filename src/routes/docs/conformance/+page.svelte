@@ -103,7 +103,7 @@
 						</a>. And coverage doesn't reward rejecting what should be rejected, so a permissive
 						parser scores well here — the
 						<a href="#{docs_slugify(REJECTION_SECTION_TITLE)}">rejection tables</a> below measure
-						that side. tsv is permissive in this sense: it doesn't yet check most early
+						that side. tsv is permissive in this sense: it doesn't yet check many early
 						errors{tsv_test262_clause} (tracked in
 						<a href="https://github.com/fuzdev/tsv/blob/main/docs/conformance_test262.md">
 							its test262 notes

@@ -2,6 +2,7 @@ import { assert, describe, test } from 'vitest';
 
 import {
 	derive_cross_runtime_groups,
+	cross_runtime_max_gap,
 	cross_runtime_ratio_background,
 	derive_runtime_versions,
 	derive_unavailable_by_runtime,
@@ -138,6 +139,31 @@ describe('derive_cross_runtime_groups', () => {
 			groups.map((g) => g.group),
 			['format/svelte', 'format/typescript', 'parse/svelte', 'parse/css']
 		);
+	});
+});
+
+describe('cross_runtime_max_gap', () => {
+	const row = (name: string, mean_ns: CrossRuntimeReport['rows'][number]['mean_ns']) => ({
+		group: 'parse/typescript',
+		name,
+		ops_per_second: {},
+		mean_ns,
+		files_iterated: {}
+	});
+	const gap = (...rows: CrossRuntimeReport['rows']) =>
+		cross_runtime_max_gap(create_report({ rows }), 'parse/typescript', 'a', 'b');
+
+	test('takes the widest gap, whichever row leads it', () => {
+		const a = row('a', { deno: 100, node: 102, bun: 100 });
+		const b = row('b', { deno: 101, node: 100, bun: 110 });
+		assert.closeTo(gap(a, b)!, 0.1, 1e-9);
+		assert.closeTo(gap(row('a', b.mean_ns), row('b', a.mean_ns))!, 0.1, 1e-9);
+	});
+
+	test('is undefined when a row or one runtime of it is missing', () => {
+		const a = row('a', { deno: 100, node: 100, bun: 100 });
+		assert.isUndefined(gap(a));
+		assert.isUndefined(gap(a, row('b', { deno: 100, node: 100 })));
 	});
 });
 

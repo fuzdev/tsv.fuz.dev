@@ -13,6 +13,7 @@
 	import { tome_get_by_slug } from '@fuzdev/fuz_ui/tome.ts';
 
 	import { benchmarks_json } from './benchmarks.ts';
+	import { cross_runtime_max_gap } from './benchmark_cross_runtime.ts';
 	import { benchmarks_cross_runtime_json } from './benchmarks_cross_runtime.ts';
 	import {
 		benchmarks_cli,
@@ -154,7 +155,12 @@
 	const parse_ts_loc_cost = speedup('parse_ts_loc_cost');
 	// tsv's default wire against the trees handed to JS as a binary buffer, like tsv's tape
 	const parse_ts_vs_oxc_raw = speedup('parse_ts_vs_oxc_raw');
-	const parse_ts_yuku_vs_tsv = speedup('parse_ts_yuku_vs_tsv');
+	// yuku's native row sits level with tsv's, which one leads depending on the runtime, so
+	// the copy quotes the widest gap across them; its wasm row leads tsv's under Node
+	const parse_ts_yuku_gap = format_share_ceil(
+		cross_runtime_max_gap(benchmarks_cross_runtime_json, 'parse/typescript', 'tsv', 'yuku')
+	);
+	const parse_ts_yuku_wasm_vs_tsv_wasm = speedup('parse_ts_yuku_wasm_vs_tsv_wasm');
 	// Svelte pairs `{locations: true}`, whose `loc` is a superset of Svelte's own, with
 	// the parsers that carry one (Svelte's, and rsvelte's, which emits the same wire);
 	// CSS pairs the default wire with `parseCss`, which emits no `loc` either.
@@ -287,11 +293,12 @@
 					Parsing TypeScript to its default span-only AST (offsets only, like Oxc's), tsv is
 					natively ~{parse_ts_vs_oxc} faster than oxc-parser's default JSON transfer and
 					~{parse_ts_vs_oxc_raw} faster than its raw
-					transfer{instability_note('parse_ts_vs_oxc_raw')}; yuku parses ~{parse_ts_yuku_vs_tsv}
-					faster than tsv (see
+					transfer{instability_note('parse_ts_vs_oxc_raw')}. yuku is about even with tsv natively,
+					within {parse_ts_yuku_gap} under every runtime timed here, and its wasm build is
+					~{parse_ts_yuku_wasm_vs_tsv_wasm} faster than tsv's under Node (see
 					<a href="#{docs_slugify(PARSE_SECTION_TITLE)}">{PARSE_SECTION_TITLE}</a>). With
 					<code>{'{locations: true}'}</code>, which adds acorn's per-node line/column
-					<code>loc</code>, it is ~{parse_ts_vs_acorn} faster than
+					<code>loc</code>, tsv is ~{parse_ts_vs_acorn} faster than
 					acorn-typescript{instability_note('parse_ts_vs_acorn')}, the parser it can replace, and
 					still ahead of oxc-parser's JSON path and swc, whose ASTs carry none.
 				</li>

@@ -21,7 +21,10 @@ import {
 	CLI_TSV_NPM_LABEL,
 	CLI_TSV_WASM_LABEL
 } from '#routes/docs/benchmarks/benchmarks_cli.ts';
-import { derive_unstable_cells } from '#routes/docs/benchmarks/benchmark_cross_runtime.ts';
+import {
+	cross_runtime_max_gap,
+	derive_unstable_cells
+} from '#routes/docs/benchmarks/benchmark_cross_runtime.ts';
 import {
 	INSTABILITY_NOTED,
 	IN_PROCESS_PAIRS as IN_PROCESS_PAIRS_BY_KEY,
@@ -63,7 +66,7 @@ const format_groups = () => {
 };
 
 describe('prose ratios resolve', () => {
-	// Every pair the copy names reads as tsv leading ("X faster than"), so every ratio
+	// Every pair the copy names reads as its last row leading ("X faster than"), so every ratio
 	// here must land above 1 or the sentence has flipped. The
 	// table is the page's own, so a pairing added to the copy is gated by construction.
 	const IN_PROCESS_PAIRS = Object.values(IN_PROCESS_PAIRS_BY_KEY);
@@ -249,6 +252,32 @@ describe('prose ratios resolve', () => {
 				assert(slower_ns && tsv_ns, `${runtime}: ${slower}`);
 				assert_reads_faster(slower_ns / tsv_ns, `${runtime}: ${slower} vs tsv`);
 			}
+		}
+	});
+
+	test("yuku's native parse is about even with tsv's, and its wasm one ahead under Node and Bun", () => {
+		// the TLDR quotes the widest native gap as a bound on "about even"; the intro and
+		// tsv's readme say the same by hand, so all three change when this fails
+		const gap = cross_runtime_max_gap(
+			benchmarks_cross_runtime_json,
+			'parse/typescript',
+			'tsv',
+			'yuku'
+		);
+		assert.isDefined(gap);
+		assert.isBelow(gap, 0.1, 'one of the two now leads: name it');
+		const wasm = (name: string) =>
+			benchmarks_cross_runtime_json.rows.find(
+				(r) => r.group === 'parse/typescript' && r.name === name
+			);
+		const tsv = wasm('tsv-wasm');
+		const yuku = wasm('yuku-wasm');
+		assert(tsv && yuku);
+		for (const runtime of ['node', 'bun'] as const) {
+			const tsv_ns = tsv.mean_ns[runtime];
+			const yuku_ns = yuku.mean_ns[runtime];
+			assert(tsv_ns && yuku_ns, runtime);
+			assert_reads_faster(tsv_ns / yuku_ns, `${runtime}: yuku-wasm vs tsv-wasm`);
 		}
 	});
 
