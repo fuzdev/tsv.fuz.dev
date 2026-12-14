@@ -24,22 +24,26 @@ export const TOOL_LANGUAGE_LABELS: Record<ToolLanguage, string> = {
 	svelte: 'Svelte'
 };
 
-/** How a capability is reached when it isn't the tool's own engine, each rendered as a footnote. */
+/**
+ * What qualifies a capability, each rendered as a footnote: how it's reached when
+ * it isn't the tool's own engine, or which part of its column it covers.
+ */
 export const TOOL_FOOTNOTES = {
 	plugin: 'via prettier-plugin-svelte',
 	prettier: 'via the Prettier it bundles, opt-in',
 	experimental: 'experimental, behind a flag',
-	oxc: "with Oxc's formatters",
+	oxfmt: 'via oxfmt, installed separately',
 	dprint: "with dprint's TypeScript and Malva plugins",
 	option: 'with its jsx option',
-	syntax: 'via a separate syntax package'
+	syntax: 'via a separate syntax package',
+	scss_only: 'SCSS only'
 } as const;
 export type ToolFootnote = keyof typeof TOOL_FOOTNOTES;
 
 /** Parse means an AST handed to JS callers, not a parser used only inside the tool. */
 export type ToolOperation = 'parse' | 'format';
 
-/** One capability: the tool's own engine (`true`), or the footnote naming how it's reached. */
+/** One capability: the tool's own engine on the whole column (`true`), or the footnote qualifying it. */
 export type ToolCapability = true | ToolFootnote;
 
 export interface ToolSupport {
@@ -118,9 +122,10 @@ export const TOOL_SUPPORT: ReadonlyArray<ToolSupport> = [
 			typescript: { format: true },
 			jsx: { format: true },
 			css: { format: true },
+			scss: { format: 'scss_only' },
 			svelte: { format: 'experimental' }
 		},
-		other: 'JSON, GraphQL, GritQL, HTML (opt-in), and experimental Vue, Astro',
+		other: 'JSON, YAML, Markdown, GraphQL, GritQL, HTML (opt-in), and experimental Vue, Astro',
 		rows: { format: ['biome-wasm'] },
 		cli_labels: ['biome']
 	},
@@ -144,10 +149,10 @@ export const TOOL_SUPPORT: ReadonlyArray<ToolSupport> = [
 		name: 'rsvelte',
 		url: 'https://github.com/baseballyama/rsvelte',
 		languages: {
-			typescript: { format: 'oxc' },
-			jsx: { format: 'oxc' },
-			css: { format: 'oxc' },
-			scss: { format: 'oxc' },
+			typescript: { format: 'oxfmt' },
+			jsx: { format: 'oxfmt' },
+			css: { format: 'oxfmt' },
+			scss: { format: 'oxfmt' },
 			svelte: { parse: true, format: true }
 		},
 		other: 'JSON, and the rest of what oxfmt formats with oxfmt installed',
