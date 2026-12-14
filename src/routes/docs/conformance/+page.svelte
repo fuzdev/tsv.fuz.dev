@@ -98,7 +98,8 @@
 					</li>
 					<li>
 						JS files are parsed as JS by the parsers with a JS mode (Oxc, yuku, swc) and as
-						TypeScript by the rest.
+						TypeScript by the rest. acorn-typescript runs at ES2025, the version Svelte sets, so it
+						rejects newer syntax like <code>using</code>.
 					</li>
 					<li>
 						Accepting a file says nothing about producing the <em>right</em> AST. tsv's output is
