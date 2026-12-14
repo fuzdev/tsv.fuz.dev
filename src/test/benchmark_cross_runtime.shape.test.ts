@@ -39,7 +39,7 @@ describe('benchmarks_cross_runtime.json shape', () => {
 	});
 
 	test('the flagship report is the node sibling the combined report was composed from', () => {
-		// `update-benchmarks` copies three files from one `deno task bench`; if a copy
+		// `update-benchmarks` copies three files from one `npm run bench` in tsv; if a copy
 		// is skipped or taken from another worktree, the detailed view and the
 		// cross-runtime tables silently describe different builds. The composer
 		// can't see the copied files, so this is the site-side vintage gate

@@ -166,7 +166,7 @@ describe('prose ratios resolve', () => {
 		// two levels (see `is_entry_unstable`). The copy may still quote it when the
 		// ratio's lead outruns both rows' worst readings combined, so the direction holds
 		// at the noise bound, and a printed ratio must carry its `(N% instability)` note.
-		// Otherwise re-run the runtime (`deno task bench:node:run && deno task bench:compose`).
+		// Otherwise re-run the runtime (`npm run bench:node:run && npm run bench:compose` in tsv).
 		for (const [key, [group, slower, faster]] of Object.entries(IN_PROCESS_PAIRS_BY_KEY)) {
 			const readings = [slower, faster].map((name) => {
 				const entry = benchmarks_json.entries.find((e) => e.group === group && e.name === name);
