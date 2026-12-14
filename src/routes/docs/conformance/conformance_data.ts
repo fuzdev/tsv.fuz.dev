@@ -31,8 +31,9 @@ export interface ConformanceGroup {
 }
 
 /**
- * One coverage row per ENGINE, not per binding: the conformance headline is
- * "which files does this parser accept," which is identical across a tool's
+ * One coverage row per ENGINE, plus one per option that changes its verdicts, and not
+ * per binding: the conformance headline is "which files does this parser accept,"
+ * which is identical across a tool's
  * native/wasm/internal variants at one release — so the `-wasm` and `-internal`
  * duplicates are dropped and the default `tsv` row stands in for tsv.
  *
@@ -46,6 +47,10 @@ export const CONFORMANCE_ENGINE_NAMES: Record<string, string> = {
 	tsv: 'tsv',
 	'oxc-parser': 'oxc-parser',
 	yuku: 'yuku',
+	// the same two engines with their opt-in semantic pass on, a column of their own because
+	// the option changes the verdict
+	'oxc-parser+semantic': 'oxc-parser+semantic',
+	'yuku+semantic': 'yuku+semantic',
 	// rsvelte's two parse rows are one engine under two options, so only the
 	// default-wire one stands in — the option changes the payload, never the
 	// verdict.
@@ -82,7 +87,9 @@ export const CONFORMANCE_ENGINE_VERSIONS: Record<string, Array<keyof BaselineVer
 	'svelte/compiler': ['svelte'],
 	'acorn-typescript': ['acorn', 'acorn_ts'],
 	'oxc-parser': ['oxc_parser'],
+	'oxc-parser+semantic': ['oxc_parser'],
 	yuku: ['yuku'],
+	'yuku+semantic': ['yuku'],
 	rsvelte: ['rsvelte_parse', 'rsvelte_parse_svelte_target'],
 	swc: ['swc'],
 	tsc: ['tsc'],
@@ -90,9 +97,9 @@ export const CONFORMANCE_ENGINE_VERSIONS: Record<string, Array<keyof BaselineVer
 };
 
 /** Every `versions` key `CONFORMANCE_ENGINE_VERSIONS` names, for the page's meta panel. */
-export const CONFORMANCE_VERSION_KEYS: Array<string> = Object.values(
-	CONFORMANCE_ENGINE_VERSIONS
-).flat();
+export const CONFORMANCE_VERSION_KEYS: Array<string> = [
+	...new Set(Object.values(CONFORMANCE_ENGINE_VERSIONS).flat())
+];
 
 /**
  * Derives per-language parse-coverage groups from a conformance report
@@ -218,7 +225,8 @@ export interface ConformanceAggregate {
 export interface ConformanceMatrix {
 	language: string;
 	files_total: number;
-	// by coverage of the aggregate's files, highest first, falling back to the
+	// by coverage of the aggregate's files, highest first (a `+semantic` column beside its
+	// parser's), falling back to the
 	// group's order (`derive_conformance_groups`) when there is no aggregate
 	engines: Array<ConformanceEngine>;
 	// largest source first; empty when the report lacks `coverage_by_source`
@@ -326,6 +334,19 @@ export const derive_conformance_matrices = (
 			const coverage = (i: number) => aggregate.cells[i]?.coverage_fraction ?? -1;
 			order.sort((a, b) => coverage(b) - coverage(a));
 		}
+		// a `+semantic` column sits beside its parser's: ranked by coverage alone, checking
+		// more would read as doing worse
+		const base_index = (i: number) => {
+			const { name } = group_engines[i]!;
+			const base = name.replace(/\+semantic$/, '');
+			return base === name ? i : group_engines.findIndex((e) => e.name === base);
+		};
+		const rank = new Map(order.map((i, position) => [i, position]));
+		order.sort(
+			(a, b) =>
+				(rank.get(base_index(a)) ?? rank.get(a)!) - (rank.get(base_index(b)) ?? rank.get(b)!) ||
+				Number(base_index(a) !== a) - Number(base_index(b) !== b)
+		);
 		const reorder = <T>(items: Array<T>): Array<T> => order.map((i) => items[i] as T);
 
 		return {

@@ -35,12 +35,12 @@
 			<p>Notes:</p>
 			<ul>
 				<li>
-					The <code>(js bundle)</code> entries are the reference toolchain — Prettier with
+					The <code>(js bundle)</code> entries are the reference toolchain: Prettier with
 					prettier-plugin-svelte, and the parsers tsv can replace (Svelte's, plus acorn with
-					acorn-typescript) — and aren't files any package ships. Each entry is a minified bundle of
-					only what its job imports for tsv's three languages: what you would deploy to a browser,
-					not what Node loads. Minified JS compresses much better than tsv's wasm, so beside it
-					these entries look smaller by <code>gz</code> than by raw bytes.
+					acorn-typescript). No package ships them as files; each is a minified bundle of only what
+					its job imports for tsv's three languages, what you would deploy to a browser. Minified JS
+					compresses much better than tsv's wasm, so beside it these entries look smaller by
+					<code>gz</code> than by raw bytes.
 				</li>
 				<li>
 					dprint, Malva, and markup_fmt are formatters only, each covering one of tsv's languages
@@ -48,10 +48,9 @@
 				</li>
 				<li>
 					Biome's build carries its whole toolchain: parsers, formatters, and linters across the
-					languages it supports, plus assists like import sorting, GritQL search and plugins, and a
-					module graph. yuku parses TypeScript, JS, JSX, and TSX only, and each of its builds also
-					carries its analyzer and printer, where tsv's parse-only build beside it carries Svelte
-					and CSS parsers too. Oxfmt ships no wasm build, hence its grayed-out slot under Formatter.
+					languages it supports, and more. yuku parses only TypeScript/JS and JSX, and its builds
+					also carry its analyzer and printer; tsv's parse-only build beside it carries Svelte and
+					CSS parsers too. Oxfmt ships no wasm build, hence its grayed-out slot under Formatter.
 				</li>
 			</ul>
 		</aside>
@@ -64,12 +63,12 @@
 			<ul>
 				<li>
 					An entry's JS is everything its entry module can reach, including what loads only on
-					demand. <code>{OXFMT_NATIVE_LABEL}</code>'s JS includes a whole bundled Prettier, which
-					Oxfmt loads for the languages it hands to Prettier (its Svelte path among them), so most
-					of it is idle when formatting TypeScript. <code>tsv (napi)</code> is the
+					demand. <code>{OXFMT_NATIVE_LABEL}</code>'s includes a whole bundled Prettier for the
+					languages it hands off (Svelte among them), mostly idle when formatting TypeScript.
+					<code>tsv (napi)</code> is the
 					<a href="https://www.npmjs.com/package/@fuzdev/tsv"><code>@fuzdev/tsv</code></a> loader's
-					JS plus the platform package's <code>.node</code>; that package also carries the
-					<code>tsv</code> CLI binary, which the entry leaves out.
+					JS plus the platform package's <code>.node</code>, leaving out the <code>tsv</code> CLI
+					binary that package also carries.
 				</li>
 				<li>
 					The full <code>tsv (ffi)</code> and <code>tsv (napi)</code> entries are the profile-guided
@@ -83,11 +82,10 @@
 				</li>
 				<li>
 					The <code>{OXC_FULL_LABEL}</code> entry under Full toolchain sums Oxc's separate parser
-					and formatter addons, since together they're the closest equivalent to tsv's single
-					parse+format build. That sum is a little unfair to Oxc: Oxfmt statically links its own
-					copy of the Oxc parser, so the two builds count the parser twice. The <code>oxfmt</code>
-					addon also formats more languages than tsv, sorts imports, and bundles a language server
-					and the CLI itself.
+					and formatter addons, the closest equivalent to tsv's single parse+format build. That sum
+					is a little unfair to Oxc: Oxfmt statically links its own copy of the Oxc parser, so the
+					parser is counted twice. The <code>oxfmt</code> addon also formats more languages than
+					tsv, sorts imports, and bundles a language server and the CLI itself.
 				</li>
 				<li>
 					<code>{RSVELTE_LABEL}</code> is a standalone executable carrying a CLI and Oxc's JS/TS,
@@ -96,9 +94,8 @@
 				</li>
 				<li>
 					<code>swc (napi)</code> and <code>rsvelte compiler (napi)</code> back parse rows but ship
-					far more than a parser: swc's is an entire compiler (transforms, minifier, bundler), and
-					rsvelte's carries the Svelte compiler plus svelte2tsx, HMR diffing and a resolver. Read
-					them as what those addons ship, not as parser size.
+					far more than a parser: swc's is an entire compiler (transforms and a minifier), and
+					rsvelte's carries the Svelte compiler and more.
 				</li>
 			</ul>
 		</aside>

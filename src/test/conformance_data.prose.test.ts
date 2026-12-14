@@ -29,7 +29,7 @@ describe('conformance prose reads the report', () => {
 	});
 
 	test('the CSS conformance note names the order the table shows', () => {
-		// "tsv, a drop-in for Svelte's `parseCss`, sits above it on balance ... PostCSS
+		// "tsv sits above Svelte's `parseCss`, which it's a drop-in for, on balance ... PostCSS
 		// leads by not parsing selectors, at-rule preludes, or values"
 		const coverage = (language: string, name: string): number => {
 			const row = derive_conformance_groups(conformance_json)
@@ -40,6 +40,39 @@ describe('conformance prose reads the report', () => {
 		};
 		assert.isAbove(coverage('css', 'PostCSS'), coverage('css', 'tsv'));
 		assert.isAbove(coverage('css', 'tsv'), coverage('css', 'svelte/compiler'));
+	});
+
+	test('the semantic passes refuse more than the defaults they sit beside, in both tables', () => {
+		// "which catches early errors the parser leaves. It accepts fewer files here ... The
+		// TypeScript sources aren't filtered by type-checking ... it refuses some valid JS from
+		// test262" — the counts only; the report doesn't say why a file was refused
+		const coverage = conformance_json.coverage_by_source?.['parse/typescript'] ?? {};
+		const rejection = conformance_json.rejection_by_source?.['parse/typescript'] ?? {};
+		assert.isNotEmpty(Object.keys(rejection));
+		for (const name of ['oxc-parser', 'yuku']) {
+			for (const path of [
+				'benches/js/.cache/test262_files.json',
+				'benches/js/.cache/ts_repo_files.json',
+				'../prettier/tests/format/typescript'
+			]) {
+				const cells = coverage[path];
+				assert(cells, `${path} is missing`);
+				assert.isBelow(cells[`${name}+semantic`]!.processed, cells[name]!.processed, path);
+			}
+			for (const [path, cells] of Object.entries(rejection)) {
+				assert.isAbove(cells[`${name}+semantic`]!.rejected, cells[name]!.rejected, path);
+			}
+		}
+	});
+
+	test("each semantic column sits beside its parser's", () => {
+		const matrix = derive_conformance_matrices(conformance_json).find(
+			(m) => m.language === 'typescript'
+		);
+		const names = matrix?.engines.map((e) => e.name) ?? [];
+		for (const name of ['oxc-parser', 'yuku']) {
+			assert.strictEqual(names[names.indexOf(name) + 1], `${name}+semantic`);
+		}
 	});
 
 	test('every corpus source links its upstream, at a commit unless the harness harvested it', () => {

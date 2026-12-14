@@ -68,7 +68,7 @@ export type SizeCapability = 'full' | 'formatter' | 'parser';
  *   there is scope, while dprint is larger despite it.
  * - `swc` and rsvelte's addon back parse rows and ship no formatter. Both are far
  *   wider than what the rows measure — swc's `.node` is an entire compiler
- *   (transforms, minifier, bundler) and rsvelte's carries the compiler plus
+ *   (transforms, minifier) and rsvelte's carries the compiler plus
  *   svelte2tsx, HMR diffing and a resolver — so `parser` is the least-wrong
  *   heading rather than a claim of scope match. The notes beside the table say so.
  *

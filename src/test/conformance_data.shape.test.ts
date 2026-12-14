@@ -33,7 +33,7 @@ describe('conformance.json shape', () => {
 
 	test('every impl loaded, and no byte-graded pair disagreed on output', () => {
 		// an accept-set disagreement between two bindings of one engine is legitimate
-		// here (oxc-parser's pinned-older wasm binding — the prose test bounds it), but a
+		// here (oxc-parser's wasm binding has its own pin), but a
 		// byte mismatch between tsv's own native and wasm rows is a binding-boundary bug,
 		// and a load failure silently drops a coverage row
 		assert.deepStrictEqual(conformance_json.unavailable, []);
@@ -240,7 +240,7 @@ describe('conformance matrices over the committed report', () => {
 				const FOLDED_INTO: Record<string, string> = {
 					'tsv-wasm': 'tsv',
 					'tsv-wasm-internal': 'tsv',
-					// oxc-parser-wasm is left out: its binding is pinned to an older release
+					// oxc-parser-wasm is left out: its binding has its own pin, so it can be held back a release
 					'oxc-parser-raw': 'oxc-parser'
 				};
 				for (const [binding, engine] of Object.entries(FOLDED_INTO)) {

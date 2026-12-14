@@ -153,7 +153,7 @@ describe('prose ratios resolve', () => {
 	});
 
 	test('oxfmt formats Svelte at Prettier speed, as the note says it delegates', () => {
-		// "delegates Svelte to its bundled Prettier", which the TLDR leans on to quote
+		// "formats Svelte through its bundled Prettier", which the TLDR leans on to quote
 		// only Prettier for Svelte — if a future oxfmt grows its own Svelte path the
 		// two rows will part ways and both are stale
 		const ratio = benchmark_speedup(benchmarks_json, 'format/svelte', 'oxfmt', 'prettier');
@@ -210,7 +210,7 @@ describe('prose ratios resolve', () => {
 			['parse/typescript', 'tsv-wasm', 'yuku-wasm'],
 			// "`{locations: true}` adds acorn's per-node line/column `loc`"
 			['parse/typescript', 'tsv+locations', 'acorn-typescript'],
-			// "Svelte's own `parseCss`, whose AST tsv reproduces" — neither carries a `loc`
+			// Svelte's own `parseCss`: neither carries a `loc`
 			['parse/css', 'tsv', 'svelte/compiler']
 		] as const) {
 			assert.isTrue(matched(group, a, b), `${group}: ${a} vs ${b} is no longer payload-matched`);
@@ -220,12 +220,12 @@ describe('prose ratios resolve', () => {
 			// swc's own AST shape, ruled out against both wires
 			['parse/typescript', 'tsv+locations', 'swc'],
 			['parse/typescript', 'tsv', 'swc'],
-			// "Oxc and swc, whose ASTs carry no `loc`"
+			// "oxc-parser's JSON path and swc, whose ASTs carry none"
 			['parse/typescript', 'tsv+locations', 'oxc-parser'],
 			// a superset of Svelte's `loc`, not an equal one, on Svelte's own wire and rsvelte's
 			['parse/svelte', 'tsv+locations', 'svelte/compiler'],
 			['parse/svelte', 'tsv+locations', 'rsvelte-parse'],
-			// rsvelte's reduced wire "sits near tsv's span-only output without matching it"
+			// rsvelte's "lighter output that still isn't tsv's span-only one"
 			['parse/svelte', 'tsv', 'rsvelte-parse-skip-expr-loc']
 		] as const) {
 			assert.isFalse(matched(group, a, b), `${group}: ${a} vs ${b} is now payload-matched`);
@@ -350,7 +350,7 @@ describe('prose ratios resolve', () => {
 	});
 
 	test('the CLI CPU-work note reads the way the numbers run', () => {
-		// "in CPU time tsv leads Oxfmt ~C through the dispatcher and ~D as the bare binary",
+		// "In CPU time tsv leads Oxfmt on the TypeScript repo ~C through it and ~D bare",
 		// against the TLDR's wall-clock ~A and ~B — the two CPU leads must sit inside the
 		// wall-clock span: dispatcher wall < dispatcher CPU <= bare CPU < bare wall. Any
 		// one flipping on a refresh leaves "adds little CPU" contradicting the table.
@@ -385,7 +385,7 @@ describe('prose ratios resolve', () => {
 				assert_reads_faster(ratio, `${label}: ${name}`);
 			}
 		}
-		// "even Prettier's CPU time exceeds its wall-clock time"
+		// CPU time spans threads, so even Prettier's exceeds its wall-clock time
 		for (const key of [CLI_SINGLE_FILE_KEY, CLI_TS_REPO_KEY]) {
 			const prettier = cli_scenario_find(key)?.results.find((r) => r.label === 'prettier');
 			assert(prettier, `${key} has no prettier row`);
@@ -394,7 +394,7 @@ describe('prose ratios resolve', () => {
 	});
 
 	test('the Node launch floor sits inside the dispatcher overhead', () => {
-		// "a bare node -e '' takes ~N ms on this machine": Node's startup is one part
+		// "~N ms for a bare `node -e ""` here": Node's startup is one part
 		// of what the dispatcher row pays over the bare binary, so it must not exceed
 		// that gap — a floor above the overhead would mean the two measure different
 		// things (a different node, a different PATH)
@@ -403,12 +403,12 @@ describe('prose ratios resolve', () => {
 		assert.isDefined(overhead);
 		assert.isAbove(floor, 0);
 		assert.isBelow(floor, overhead.max);
-		// "Most of that is Node's own startup"
+		// "mostly Node's startup"
 		assert.isAbove(floor, overhead.max / 2);
 	});
 
 	test('the dispatcher overhead is the "fixed" cost the CLI note calls it', () => {
-		// "tsv's dispatcher adds a fixed ~N ms over the bare binary" — fixed means the
+		// "The dispatcher adds a fixed ~N ms" — fixed means the
 		// absolute figure barely moves between a one-file run and a repo, so the span
 		// must stay tight around a positive cost
 		const overhead = cli_tsv_npm_overhead_ms_range();
@@ -425,7 +425,7 @@ describe('prose ratios resolve', () => {
 	});
 
 	test('the delivery caption places the wasm row among the single-file tools', () => {
-		// "still finishes well ahead of both Prettier rows in the single-file table, but
+		// "still finishes ahead of both Prettier rows in the single-file table, but
 		// behind Oxfmt, Biome, and Bun’s formatter" —
 		// the delivery and single-file scenarios time the same file (the shape test
 		// holds them to one corpus revision), so the wasm row reads against the other

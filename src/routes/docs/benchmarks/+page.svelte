@@ -218,10 +218,9 @@
 				{/each}
 			</ul>
 			Drift is a change in a row's cost while it was being measured, which the cleaned coefficient
-			of variation (cv) cannot see. Negative drift means the row got faster (still warming up);
-			positive, slower (degrading). Pass spread is how far the row's passes, each timed in a fresh
-			process, sat apart: a level that depends on the process. The mean published for such a row may
-			sit between two levels.
+			of variation (cv) can't see: negative means it got faster (still warming up), positive slower.
+			Pass spread is how far apart the row's passes sat, each timed in a fresh process. The mean of
+			such a row may sit between two levels.
 		</aside>
 	{/if}
 {/snippet}
@@ -367,17 +366,16 @@
 					</li>
 					<li>
 						Every formatter is pinned to tsv's style (width 100, tabs, single quotes, no trailing
-						commas) in its own options, so each does comparable layout work. Output isn't graded
-						here, since each tool produces its own formatting; tsv's is checked against Prettier's
-						in
+						commas), so each does comparable layout work. Output isn't graded here; tsv's is checked
+						against Prettier's in
 						<a href="https://github.com/fuzdev/tsv/blob/main/docs/conformance_prettier.md">
 							its repo's conformance gates
 						</a>.
 					</li>
 					<li>
-						Every tool gets a synthetic filename, so the corpus's <code>.js</code> files are
-						formatted as TypeScript, Prettier's included (a real Prettier run would use its Babel
-						parser).
+						TypeScript and JS files are all formatted as <code>file.ts</code>, so <code>.js</code>
+						files go through as TypeScript (a real Prettier run would use its Babel parser), and
+						Biome refuses a declaration file it would accept under its real name.
 					</li>
 					<li>
 						Oxfmt formats Svelte through its bundled Prettier and
@@ -385,10 +383,10 @@
 						only the <code>&lt;script&gt;</code> reaches its native engine.
 					</li>
 					<li>
-						Biome formats Svelte with its experimental HTML formatter, enabled for this row. Its
-						only in-process format call, <code>formatContent</code>, also opens the file, checks its
-						syntax and closes it on every call, and its native engine ships only as the CLI, which
-						the <a href="#{docs_slugify(CLI_SECTION_TITLE)}">CLI section</a> times.
+						Biome formats Svelte with its experimental HTML formatter, enabled here. Its only
+						in-process format call, <code>formatContent</code>, also opens, syntax-checks, and
+						closes the file each time; its native engine ships only as the CLI, timed in the
+						<a href="#{docs_slugify(CLI_SECTION_TITLE)}">CLI section</a>.
 					</li>
 					<li>
 						dprint is <a href="https://dprint.dev/plugins/typescript/">dprint-plugin-typescript</a>
@@ -397,7 +395,7 @@
 					</li>
 					<li>
 						<a href="https://github.com/g-plane/markup_fmt">markup_fmt</a> isn't timed: it rejects
-						valid Svelte in this corpus, and a file any row rejects leaves every row's set.
+						some valid Svelte in this corpus, and a file any row rejects leaves every row's set.
 					</li>
 					<li>
 						<a href="https://github.com/baseballyama/rsvelte" rel="external">rsvelte-fmt</a> has no
@@ -419,51 +417,46 @@
 				work. They differ in how much position data each node carries (offsets only, or
 				<code>loc</code> too), in how finely they break down CSS (PostCSS keeps selectors as
 				unparsed strings), and in what they collect beyond the tree (Oxc also gathers comments and
-				module records). Each tool is compared against tsv's closest output, and the notes cover
-				what still differs.
+				module records). Each tool is compared against tsv's closest output.
 			</p>
 			{@render unstable_aside(unstable_parse)}
 			<p>
-				tsv and <a href="https://oxc.rs/docs/guide/usage/parser">oxc-parser</a>, in its default
-				mode, hand the tree to JS differently: oxc-parser serializes it to JSON in Rust for the JS
-				engine's <code>JSON.parse</code>, while tsv writes a compact binary tape that a generated JS
-				decoder builds the objects from, native and wasm alike. tsv is timed three ways:
+				<a href="https://oxc.rs/docs/guide/usage/parser">oxc-parser</a> by default serializes the
+				tree to JSON in Rust for the JS engine's <code>JSON.parse</code>. tsv writes a compact
+				binary tape that a generated JS decoder builds the objects from, native and wasm alike, and
+				is timed three ways:
 			</p>
 			<ul>
 				<li>
-					<code>tsv</code> / <code>tsv-wasm</code> is what the parsers return by default: a
-					span-only AST (<code>start</code>/<code>end</code> offsets, no <code>loc</code>) of Oxc's
-					kind. It is the closest comparison with oxc-parser but not an equal one: Oxc's AST also
-					writes out default-valued fields tsv omits (<code>optional: false</code>,
-					<code>decorators: []</code>, <code>typeAnnotation: null</code>), and its parse also
-					collects comments and module records.
+					<code>tsv</code> / <code>tsv-wasm</code> is the default: a span-only AST
+					(<code>start</code>/<code>end</code> offsets, no <code>loc</code>), like Oxc's. It's the
+					closest comparison with oxc-parser but not an equal one, since Oxc's AST writes out
+					default-valued fields tsv omits (<code>optional: false</code>,
+					<code>decorators: []</code>, <code>typeAnnotation: null</code>).
 				</li>
 				<li>
-					<code>+locations</code> passes <code>{'{locations: true}'}</code>: the same parse with a
-					<code>loc</code> (line/column) object on every node, rebuilt in JS from the offsets. That
-					is acorn's shape on TypeScript, and on Svelte and CSS a superset of what their reference
-					parsers carry. On the TypeScript corpus it takes ~{parse_ts_loc_cost} the time of the
-					default.
+					<code>+locations</code> passes <code>{'{locations: true}'}</code>, which adds a
+					<code>loc</code> (line/column) to every node, built in JS from the offsets. That is
+					acorn's shape on TypeScript, and a superset of the reference parsers' on Svelte and CSS.
+					On the TypeScript corpus it takes ~{parse_ts_loc_cost} the time of the default.
 				</li>
 				<li>
-					<code>internal</code> builds tsv's AST in Rust and stops: no serialization, nothing
-					materialized in JS. These entries show raw engine speed. Their gap to the default entries
-					is what writing and decoding the tape costs tsv, not a cross-tool comparison. The charts
-					show the wasm one; the native one runs under Deno only (see Cross-runtime).
+					<code>internal</code> builds tsv's AST in Rust and stops, handing nothing to JS. Its gap
+					to the default is what writing and decoding the tape costs tsv, not a cross-tool
+					comparison. Only the wasm one is shown; the native one runs under Deno alone.
 				</li>
 			</ul>
 			<p>
-				<code>oxc-parser-raw</code> is the same native Oxc parse and the same tree, handed to JS
-				through Oxc's experimental raw transfer instead: a shared buffer that generated JS
-				deserializes into objects before the call returns, skipping the JSON, much as tsv's tape
-				does. Oxc supports it natively only, and not under Bun.
+				<code>oxc-parser-raw</code> is the same native Oxc parse and the same tree, handed over by
+				Oxc's experimental raw transfer: a shared buffer that generated JS deserializes into objects
+				before the call returns, much as tsv's tape does. Oxc supports it natively only, and not
+				under Bun.
 			</p>
 			<p>
 				yuku, a JS/TS parser written in Zig, emits the same span-only AST as Oxc, so it too compares
-				against tsv's default entries. It hands JS a compact binary buffer that decodes into objects
-				when its <code>program</code> is read, so the bench reads it to time the same fully
-				materialized result. swc's AST (a <code>Module</code> root with <code>span</code> offsets)
-				matches neither of tsv's outputs.
+				against tsv's default. It decodes a binary buffer into objects when its <code>program</code>
+				is read, so the bench reads it, to time the same finished tree. swc's AST (a
+				<code>Module</code> root with <code>span</code> offsets) matches neither of tsv's outputs.
 			</p>
 			{#each parse_groups as group (group.language)}
 				<BenchmarksGroup {group} />
@@ -485,17 +478,13 @@
 					<li>
 						rsvelte returns Svelte's own AST (<code>loc</code> on JS nodes, plus
 						<code>name_loc</code>) as JSON, so it compares against <code>+locations</code>. Its
-						second row passes <code>skipExpressionLoc</code>, rsvelte's lighter output, which still
-						isn't tsv's span-only one.
+						second row passes <code>skipExpressionLoc</code>, a lighter output that still isn't
+						tsv's span-only one.
 						{#if rsvelte_svelte_target && rsvelte_svelte_target !== svelte_version}
 							Its addon targets its own upstream Svelte, {rsvelte_svelte_target}, a release apart
 							from the {svelte_version} the svelte/compiler row runs (both are listed under
 							{DETAILS_SECTION_TITLE}).
 						{/if}
-					</li>
-					<li>
-						PostCSS is the parser behind Prettier's CSS formatting. It keeps selectors as strings,
-						so its output is coarser than tsv's or <code>parseCss</code>'s.
 					</li>
 				</ul>
 			</aside>
@@ -508,20 +497,17 @@
 		<TomeSection>
 			<TomeSectionHeader text={CROSS_RUNTIME_SECTION_TITLE} />
 			<p>
-				The same harness runs under three JS runtimes: Node, Deno, and Bun. The in-process charts
-				above are the Node run, chosen as the default N-API host, not for speed. The native entry
-				differs by runtime: Node and Bun load tsv's N-API addon; Deno loads its C-ABI library (the
-				<code>(ffi)</code> build), which shares the addon's code but crosses a different binding
-				boundary and is built differently. So a per-runtime delta on the same row comes from the JS
-				engine, the host's N-API implementation, or that binding and build, not from tsv's
-				algorithms.
+				The same harness runs under Node, Deno, and Bun. The in-process charts above are the Node
+				run, chosen as the default N-API host, not for speed. Node and Bun load tsv's N-API addon;
+				Deno loads its C-ABI library (the <code>(ffi)</code> build), the same engine behind a
+				different binding and build. So a per-runtime delta on one row comes from the JS engine, the
+				host's N-API implementation, or that binding and build, not from tsv's algorithms.
 			</p>
 			<aside>
 				<p>
-					A delta on an <code>internal</code> row is the binding boundary and, for wasm, each
-					engine's wasm compiler. The rows that build a tree add each engine's run of tsv's tape
-					decoder, which is plain JS: Bun trails Node on them, most on <code>+locations</code>,
-					because V8 runs the decoder faster.
+					A delta on an <code>internal</code> row is the binding boundary and each engine's wasm
+					compiler. The rows that build a tree add tsv's tape decoder, which is plain JS: Bun trails
+					Node on them, most on <code>+locations</code>, because V8 runs the decoder faster.
 				</p>
 			</aside>
 			<BenchmarksCrossRuntime report={benchmarks_cross_runtime_json} />
@@ -530,16 +516,15 @@
 		<TomeSection>
 			<TomeSectionHeader text={DETAILS_SECTION_TITLE} />
 			<p>
-				Each row is the mean time per sweep, a pass over its group's timed file set. Within a group
-				every tool is timed on the same files — the intersection of what every timed tool accepted,
-				so a file one rejects drops out for everyone. The count above each chart is that
-				intersection, and a chart that runs short of the corpus total says beneath it what was left
-				out and which rows failed it.
+				Each row is the mean time per sweep, a pass over its group's timed file set: the files every
+				timed tool accepted, so one that any tool rejects drops out for all of them. The count above
+				each chart is that set, and a chart that runs short of the corpus total says beneath it what
+				was left out and which rows failed it.
 			</p>
 			<p>
 				These are warm numbers: every row runs warmup sweeps before it is timed, so a cold one-shot
-				call pays more. Each native or wasm call also pays a string encode across the binding
-				boundary, and a decode wherever it hands back text or a tape, which the JS tools skip.
+				call pays more. Native and wasm calls also pay a string encode across the binding boundary,
+				and a decode wherever they hand back text or a tape, which the JS tools skip.
 			</p>
 			{#if native_profile_guided}
 				<p>
@@ -554,17 +539,16 @@
 				</p>
 			{/if}
 			<p>
-				Each row is timed in {format_count_maybe(sweeps.passes)} passes, each running until it has a
-				few seconds of sweeps and at least {format_count_maybe(sweeps.floor)} of them. Rows that run
+				Each row is timed in {format_count_maybe(sweeps.passes)} passes, each running for a few
+				seconds or {format_count_maybe(sweeps.floor)} sweeps, whichever is longer. Rows that run
 				fewer than twice that floor, Prettier in every format group among them, rest on a few dozen
 				timings, so the check for unstable rows proves less for them.
 			</p>
 			<p>
-				Every pass of every row runs in a fresh process that loads that row's tool and nothing else,
-				so no tool's code, garbage, or warmed-up state is shared with the next. Each pass takes a
-				group's rows in a different order, and a row's number is the average of its passes. What no
-				process boundary removes is the machine: nothing pins the process to a core or holds the
-				laptop CPU's clock steady. Two fresh processes of the same row sat
+				Every pass runs in a fresh process that loads that row's tool and nothing else, and each
+				pass takes a group's rows in a different order; a row's number is the average of its passes.
+				The machine isn't controlled: nothing pins the process to a core or holds the laptop CPU's
+				clock steady. Two fresh processes of the same row sat
 				{format_share_ceil(process_noise?.median)} apart at the median and
 				{format_share_ceil(process_noise?.p95)} at the 95th percentile in this run, so a ratio
 				inside that isn't a difference the run measured. A row whose passes sat
@@ -574,10 +558,9 @@
 			</p>
 			<p>
 				One asymmetry isn't isolated. Oxfmt's programmatic <code>format</code> is async-only, so
-				each call's timing includes an N-API task dispatch and a promise resolution that tsv's sync
-				call doesn't pay. (Prettier's is async-only too, without the N-API hop.) Oxfmt's native work
-				may also run off the JS thread: still one file at a time, since each call is awaited before
-				the next, but not strictly one thread.
+				each call includes an N-API task dispatch and a promise resolution that tsv's sync call
+				doesn't pay, and its native work may run off the JS thread, though still one file at a time.
+				(Prettier's is async-only too, without the N-API hop.)
 			</p>
 			<BenchmarksMeta baseline={benchmarks_json} />
 		</TomeSection>
@@ -601,17 +584,16 @@
 			{#if own_code_held_out}
 				<p>
 					None of it is the author's own code. The snapshot vendors that too, but tsv's native
-					builds are profile-guided, trained on exactly those collections (see
+					builds are trained on it (see
 					<a href="#{docs_slugify(DETAILS_SECTION_TITLE)}">{DETAILS_SECTION_TITLE}</a>), so it's
-					held out of every timing here rather than flattering them.
+					held out of every timing here.
 				</p>
 			{/if}
 			<ul>
 				<li>
 					Test files count as real code and stay in. Fixture files (formatter test suites, and
-					fixture subtrees inside the measured repos) are out: deliberately tricky edge cases
-					measure conformance, not typical throughput, and the <TomeLink slug="conformance" /> page
-					covers them.
+					fixture subtrees inside the measured repos) are out: edge cases measure conformance, not
+					typical throughput, and the <TomeLink slug="conformance" /> page covers them.
 				</li>
 				<li>
 					Standalone CSS files are rare in Svelte code — most of its CSS lives in components — so
@@ -627,18 +609,15 @@
 							blocks and non-CSS <code>lang</code>s (SCSS, PostCSS) are skipped
 						</li>
 						<li>
-							a collection's blocks are joined into one file, so its size is however much CSS that
-							repo wrote — large files that measure throughput more than per-call overhead
+							a collection's blocks are joined into one file, so most of this CSS sits in a few
+							large files that measure throughput more than per-call overhead
 						</li>
 						<li>
-							nothing is filtered for validity: like every perf file, each tool must take each
-							stylesheet, and one a tool rejects leaves every row's timed set (Biome refuses the
-							ones carrying Svelte's leading-combinator <code>:global(&gt; …)</code>)
+							nothing is filtered for validity, so a stylesheet one tool rejects leaves every row's
+							timed set (Biome refuses the ones carrying Svelte's leading-combinator
+							<code>:global(&gt; …)</code>)
 						</li>
-						<li>
-							the same bytes are timed again inside the Svelte rows — rows are never summed, so
-							nothing counts twice
-						</li>
+						<li>the same CSS is timed again inside the Svelte rows, but rows are never summed</li>
 					</ul>
 					Even so, CSS is the weakest sample, with just
 					{format_count_maybe(corpus_counts.standalone_css)} standalone files.

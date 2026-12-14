@@ -81,30 +81,39 @@
 				<p>Notes:</p>
 				<ul>
 					<li>
-						A parser accepts a file when it reports no error, meaning it doesn't throw or return one
-						(tsv returns an <code>{'{ok: false}'}</code> result) or, for the error-recovering
-						parsers (oxc-parser, <code>tsc</code>, yuku), returns no error diagnostic. The dimmed
-						<code>−n</code> beside a percentage is the number of files rejected. A dimmed
-						<code>100%</code> marks a parser that was used to select the source's files, so its 100%
-						is by construction, not a result: svelte/compiler on the Svelte set and <code>tsc</code>
-						on the TypeScript compiler's cases. The leading row leaves such a source out, so every
-						parser there is measured on the same files and none by construction.
+						A parser accepts a file when it reports no error: it doesn't throw or return one or, for
+						the error-recovering parsers (oxc-parser, <code>tsc</code>, yuku), returns no error
+						diagnostic. The dimmed <code>−n</code> beside a percentage is the number of files
+						rejected. A dimmed <code>100%</code> marks a parser used to select the source's files,
+						so it's by construction, not a result: svelte/compiler on the Svelte set and
+						<code>tsc</code> on the TypeScript compiler's cases. The leading row leaves such a
+						source out.
 					</li>
 					<li>
-						Coverage has two blind spots. Accepting a file says nothing about producing the
-						<em>right</em> AST; tsv's output is verified separately against the parsers it's a
-						drop-in for (Svelte's parser, its <code>parseCss</code>, and acorn-typescript) at corpus
-						scale in
+						<code>+semantic</code> is the same parser with its opt-in semantic pass on (Oxc's
+						<code>showSemanticErrors</code>, yuku's <code>semanticErrors</code>), which catches
+						early errors the parser leaves. It accepts fewer files here, mostly for reasons other
+						than the syntax it supports. The TypeScript sources aren't filtered by type-checking, so
+						many of the files it refuses hold real errors, like a duplicate identifier. And every
+						file is parsed as TypeScript, so it refuses some valid JS from test262, like a
+						<code>var</code> that shares a function's name.
+					</li>
+					<li>
+						Accepting a file says nothing about producing the <em>right</em> AST. tsv's output is
+						checked separately against the parsers it's a drop-in for (Svelte's parser, its
+						<code>parseCss</code>, and acorn-typescript) at corpus scale in
 						<a href="https://github.com/fuzdev/tsv/blob/main/docs/gate_counts.md">
 							its repo's conformance gates
 						</a>, and what it rejects among the TypeScript compiler's cases is catalogued in
 						<a href="https://github.com/fuzdev/tsv/blob/main/docs/conformance_tsc.md">
 							its tsc notes
-						</a>. And coverage doesn't reward rejecting what should be rejected, so a permissive
-						parser scores well here — the
-						<a href="#{docs_slugify(REJECTION_SECTION_TITLE)}">rejection tables</a> below measure
-						that side. tsv is permissive in this sense: it doesn't yet check many early
-						errors{tsv_test262_clause} (tracked in
+						</a>.
+					</li>
+					<li>
+						Coverage also rewards accepting too much, which the
+						<a href="#{docs_slugify(REJECTION_SECTION_TITLE)}">rejection tables</a> below measure.
+						tsv is permissive: it doesn't yet check many early errors{tsv_test262_clause} (tracked
+						in
 						<a href="https://github.com/fuzdev/tsv/blob/main/docs/conformance_test262.md">
 							its test262 notes
 						</a>).
@@ -113,19 +122,19 @@
 						No CSS parser here is a validity oracle, so the CSS sources keep invalid and
 						out-of-scope inputs (wpt's deliberately invalid CSS, the preprocessor syntax in
 						Prettier's <code>.css</code> fixtures): read a row's parsers against each other, not
-						against 100%. tsv, a drop-in for Svelte's <code>parseCss</code>, sits above it on
-						balance: it parses spec-valid CSS that <code>parseCss</code> rejects, and rejects a few
-						malformed files <code>parseCss</code> lets through. CSS Syntax never rejects a
+						against 100%. tsv sits above Svelte's <code>parseCss</code>, which it's a drop-in for,
+						on balance: it parses spec-valid CSS that <code>parseCss</code> rejects, and rejects a
+						few malformed files <code>parseCss</code> lets through. CSS Syntax never rejects a
 						stylesheet, so a spec-compliant parser would recover from those; tsv doesn't yet.
 						PostCSS leads by not parsing selectors, at-rule preludes, or values, which admits
-						preprocessor syntax, much of wpt's deliberately invalid CSS, and some valid modern CSS
-						that tsv and <code>parseCss</code> both reject.
+						preprocessor syntax, much of wpt's invalid CSS, and some valid modern CSS that tsv and
+						<code>parseCss</code> both reject.
 					</li>
 					<li>
 						The <code>tsc</code> column is TypeScript 6, the last release of the JavaScript
-						compiler, run in-process. TypeScript 7, the Go port, now publishes as
-						<code>typescript</code> but offers its JS API only as unstable so far; the column moves
-						to it once that API is stable. TypeScript 7 is meant to parse exactly as 6 does.
+						compiler, run in-process. TypeScript 7, the Go port, is meant to parse the same but
+						offers its JS API only as unstable so far; the column moves to it once that API is
+						stable.
 					</li>
 				</ul>
 			</aside>
@@ -135,9 +144,8 @@
 		<TomeSection>
 			<TomeSectionHeader text={REJECTION_SECTION_TITLE} />
 			<p>
-				Coverage counts what a parser accepts, so it rewards accepting too much. These tables count
-				the other side: how many files each parser rejects among inputs that every correct parser
-				must reject.
+				These tables count the other side: how many files each parser rejects among inputs that
+				test262 or <code>tsc</code>'s parser marks as errors.
 			</p>
 			<RejectionTable matrices={rejection_matrices} />
 			<aside class="mb_xl5">
@@ -146,23 +154,19 @@
 					<li>
 						The dimmed <code>+n</code> beside a percentage is the number of files accepted that
 						should have been rejected. A dimmed <code>100%</code> marks the parser that chose the
-						set: the TypeScript compiler cases are the ones <code>tsc</code>'s own parser rejects,
-						so its 100% is by construction.
+						set: the TypeScript compiler cases are the ones <code>tsc</code>'s own parser rejects.
 					</li>
 					<li>
 						test262's parse-error tests mix grammar errors with early errors, the static rules (a
 						duplicate parameter in strict code, <code>let</code> as a lexical name) that a parser
-						may check after parsing, and test262 doesn't say which is which. A parser that defers
-						early errors, as tsv does, rejects only part of this set by design. So does
-						<code>tsc</code>: its parser takes no goal and leaves both early errors and the
-						module-only rules to its binder and checker, so its column counts only what the parser
-						itself refuses. Each test parses at the goal it declares, behind
+						may check after parsing, and test262 doesn't say which is which. tsv defers many early
+						errors, so it rejects only part of this set by design. So does <code>tsc</code>, whose
+						parser takes no goal and leaves early errors and the module-only rules to its binder and
+						checker, so its column understates what the compiler reports. Oxc and yuku leave many
+						early errors to their optional semantic passes, on in the <code>+semantic</code>
+						columns; tsv has no such option yet. Each test parses at the goal it declares, behind
 						<code>"use strict";</code> where it is an error only in strict code, and the set leaves
 						out what the coverage set does (Annex B and the other tests outside tsv's scope).
-					</li>
-					<li>
-						The two sets are kept apart from the coverage tables, and from each other, rather than
-						blended into one score: they differ in size and in what they test.
 					</li>
 				</ul>
 			</aside>

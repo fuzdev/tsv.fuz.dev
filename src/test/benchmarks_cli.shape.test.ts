@@ -150,11 +150,11 @@ describe('benchmarks_cli shape', () => {
 		}
 	});
 
-	test('every formatter accepts the whole corpus in every timed scenario, as the page claims', () => {
-		// The page's notes say the preflight asserts every formatter parses every file, so
-		// no formatter is credited for skipping files. That's a claim about the data —
-		// for the scenarios that were timed. An aborted one is the harness saying the
-		// opposite, and the page shows it as an abort, so its rows are exempt.
+	test('every formatter accepts the whole corpus in every timed scenario', () => {
+		// The harness's preflight checks that every formatter parses every file, so
+		// no formatter is credited for skipping files — in the scenarios that were timed. An
+		// aborted one is the harness saying the opposite, and the page shows it as an abort,
+		// so its rows are exempt.
 		for (const scenario of benchmarks_formatters_json.scenarios) {
 			assert.isNotEmpty(scenario.preflight, `${scenario.id} ran no preflight`);
 			// aborted before timing — its rows are the fault, shown as such

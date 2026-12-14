@@ -64,22 +64,21 @@
 	<TomeSectionHeader text={title} />
 	<p>
 		The numbers above time tsv's engine in-process, one file at a time. This section times the whole
-		CLI end to end, on real code, as you'd experience it from the command line: process spawn, file
-		discovery, I/O, and each tool's default multi-file parallelism, plus peak memory. Data is from a
-		fork of Oxc's own
+		CLI on real code: process spawn, file discovery, I/O, and each tool's default multi-file
+		parallelism, plus peak memory. Data is from a fork of Oxc's own
 		<a href="https://github.com/oxc-project/bench-formatter" rel="external">
 			<code>bench-formatter</code>
 		</a>
 		that <a href="https://github.com/ryanatkn/oxc-bench-formatter" rel="external">adds tsv</a>,
-		along with Bun's built-in formatter and, on Svelte, rsvelte-fmt. Upstream's other scenarios
-		aren't shown: their corpora include JSX, which tsv doesn't parse, and two also format a repo's
-		other languages and embedded code, one sorting imports and Tailwind classes too.
+		along with Bun's built-in formatter and, on Svelte, rsvelte-fmt. The large single file is
+		upstream's scenario and the rest are the fork's; upstream's others include JSX, which tsv
+		doesn't parse.
 	</p>
 	<p>
 		As in the charts above, each table's ratios are relative to its highlighted row:
 		<code>{CLI_TSV_NPM_LABEL}</code> where tsv faces other tools, and the bare <code>tsv</code>
-		binary in the tsv-only table. Bun's formatter is the one row to read against the bare binary
-		instead (see the notes): hover or click the <code>tsv</code> row to compare against it.
+		binary in the tsv-only table. Read Bun's formatter against the bare binary instead (see the
+		notes): hover or click the <code>tsv</code> row to compare against it.
 	</p>
 	<BenchmarksCli report={benchmarks_cli} />
 	<aside>
@@ -89,16 +88,16 @@
 				Every formatter comes from npm and runs through its package's Node bin, except Bun's.
 				<code>{CLI_TSV_NPM_LABEL}</code> is the like-for-like row:
 				<a href="https://www.npmjs.com/package/@fuzdev/tsv"><code>@fuzdev/tsv</code></a>'s bin, a
-				small dispatcher that replaces its process with the native binary. Biome's and rsvelte-fmt's
-				bins start theirs as a child process. The plain <code>tsv</code> row is the bare binary.
-				Every tool is pinned to tsv's style, so these numbers aren't comparable with upstream's.
+				small dispatcher that replaces its process with the native binary, where Biome's and
+				rsvelte-fmt's start theirs as a child process. (It does so on Node 26.1 and later, outside
+				Windows.) The plain <code>tsv</code> row is the bare binary. Every tool is pinned to tsv's
+				style, so these numbers aren't comparable with upstream's.
 			</li>
 			{#if bun_readings.length}
 				<li>
 					<code>{CLI_BUN_FMT_LABEL}</code> is Bun's built-in formatter, <code>bun fmt</code>,
 					configured from the Prettier row's config. It runs as the Bun executable itself, with no
-					Node in front, so its counterpart is the bare <code>tsv</code> binary rather than the
-					dispatcher row the tables highlight. Against the bare binary,
+					Node in front, so its counterpart is the bare <code>tsv</code> binary. Against it,
 					{format_cli_bare_readings(bun_readings, bun_memory)}.
 				</li>
 			{/if}
@@ -108,10 +107,9 @@
 			</li>
 			<li>
 				tsv, Oxfmt, Biome, rsvelte-fmt, and Bun's formatter parallelize across files; Prettier's
-				stable CLI formats them one at a time (its worker pool comes with
-				<code>--experimental-cli</code>, which the harness leaves off). No tool's thread count is
-				pinned, so the wall-clock ratios include each tool's parallelism and depend on this
-				machine's core count.
+				stable CLI doesn't (its <code>--experimental-cli</code> does, which the harness leaves off).
+				No tool's thread count is pinned, so the wall-clock ratios depend on this machine's core
+				count.
 			</li>
 			<li>
 				The CPU ratio is <a href="https://github.com/sharkdp/hyperfine">hyperfine</a>'s user plus
@@ -125,11 +123,10 @@
 				it and ~{ts_cpu_vs_oxfmt} bare.
 			</li>
 			<li>
-				Peak memory is peak RSS, measured in a separate pass without warmups, with as many runs as
-				the timed one. It is the largest single process in each command's tree, not the sum, so the
-				rows that run a native binary as a child of Node (Biome, rsvelte-fmt) are understated. tsv's
-				dispatcher replaces its own process with the binary instead, so its row is whichever of the
-				two peaked higher, in practice Node's.
+				Peak memory is peak RSS, measured in a separate pass. It is the largest single process in
+				each command's tree, not the sum, so the rows that run a native binary as a child of Node
+				(Biome, rsvelte-fmt) are understated. tsv's dispatcher becomes the binary instead, so its
+				row is whichever of the two peaked higher, in practice Node's.
 			</li>
 		</ul>
 	</aside>

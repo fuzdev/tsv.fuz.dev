@@ -409,7 +409,7 @@ describe('corpus source tables over the committed reports', () => {
 	});
 
 	test('every perf source with a repo is pinned, as the Corpus section says', () => {
-		// "each source below links its upstream at the commit the snapshot vendored"
+		// "Each source links its upstream at the commit the snapshot vendored"
 		const [, table] = tables[0];
 		for (const row of table.rows) {
 			if (row.url) assert.isDefined(row.commit, row.path);
