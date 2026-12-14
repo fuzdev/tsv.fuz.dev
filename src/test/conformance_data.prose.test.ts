@@ -43,15 +43,14 @@ describe('conformance prose reads the report', () => {
 	});
 
 	test('the semantic passes refuse more than the defaults they sit beside, in both tables', () => {
-		// "which catches early errors the parser leaves. It accepts fewer files here ... The
-		// TypeScript sources aren't filtered by type-checking ... it refuses some valid JS from
-		// test262" — the counts only; the report doesn't say why a file was refused
+		// "which catches early errors the parser leaves. It accepts fewer files here, mostly
+		// because the TypeScript sources aren't filtered by type-checking" — the counts only,
+		// since the report doesn't say why a file was refused
 		const coverage = conformance_json.coverage_by_source?.['parse/typescript'] ?? {};
 		const rejection = conformance_json.rejection_by_source?.['parse/typescript'] ?? {};
 		assert.isNotEmpty(Object.keys(rejection));
 		for (const name of ['oxc-parser', 'yuku']) {
 			for (const path of [
-				'benches/js/.cache/test262_files.json',
 				'benches/js/.cache/ts_repo_files.json',
 				'../prettier/tests/format/typescript'
 			]) {
@@ -59,6 +58,17 @@ describe('conformance prose reads the report', () => {
 				assert(cells, `${path} is missing`);
 				assert.isBelow(cells[`${name}+semantic`]!.processed, cells[name]!.processed, path);
 			}
+			// "mostly": the TypeScript sources carry most of the difference
+			const extra = (paths: Array<string>) =>
+				paths.reduce((sum, path) => {
+					const cells = coverage[path]!;
+					return sum + cells[name]!.processed - cells[`${name}+semantic`]!.processed;
+				}, 0);
+			const typescript = [
+				'benches/js/.cache/ts_repo_files.json',
+				'../prettier/tests/format/typescript'
+			];
+			assert.isAbove(extra(typescript), extra(Object.keys(coverage)) / 2, name);
 			for (const [path, cells] of Object.entries(rejection)) {
 				assert.isAbove(cells[`${name}+semantic`]!.rejected, cells[name]!.rejected, path);
 			}

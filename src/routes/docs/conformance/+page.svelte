@@ -92,11 +92,13 @@
 					<li>
 						<code>+semantic</code> is the same parser with its opt-in semantic pass on (Oxc's
 						<code>showSemanticErrors</code>, yuku's <code>semanticErrors</code>), which catches
-						early errors the parser leaves. It accepts fewer files here, mostly for reasons other
-						than the syntax it supports. The TypeScript sources aren't filtered by type-checking, so
-						many of the files it refuses hold real errors, like a duplicate identifier. And every
-						file is parsed as TypeScript, so it refuses some valid JS from test262, like a
-						<code>var</code> that shares a function's name.
+						early errors the parser leaves. It accepts fewer files here, mostly because the
+						TypeScript sources aren't filtered by type-checking, so many of the files it refuses
+						hold real errors, like a duplicate identifier.
+					</li>
+					<li>
+						JS files are parsed as JS by the parsers with a JS mode (Oxc, yuku, swc) and as
+						TypeScript by the rest.
 					</li>
 					<li>
 						Accepting a file says nothing about producing the <em>right</em> AST. tsv's output is
