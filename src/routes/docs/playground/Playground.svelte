@@ -232,7 +232,7 @@
 		width: auto !important;
 	}
 	.error {
-		color: var(--palette_c_50);
+		color: var(--negative_60);
 		white-space: pre-wrap;
 	}
 </style>
