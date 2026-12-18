@@ -1,0 +1,1 @@
+export{t as component}from"../chunks/BatM3DF5.js";
