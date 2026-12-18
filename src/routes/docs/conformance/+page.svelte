@@ -212,9 +212,9 @@
 				</li>
 				<li>
 					JSX is excluded: Prettier's JSX suite, every <code>.tsx</code> file, and the
-					<code>.js</code> fixtures Prettier reads as JSX are dropped, since every parser here is
-					run in plain TypeScript mode, where all of them reject JSX. tsv has no JSX mode by design,
-					so these tables don't measure that gap.
+					<code>.js</code> fixtures Prettier reads as JSX are dropped, since every parser here runs
+					with JSX off, where all of them reject it. tsv has no JSX mode by design, so these tables
+					don't measure that gap.
 				</li>
 				<li>
 					TS/JS files parse as modules, with two exceptions: test262's parse as script or module, as

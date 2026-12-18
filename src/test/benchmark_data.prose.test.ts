@@ -255,17 +255,19 @@ describe('prose ratios resolve', () => {
 		}
 	});
 
-	test("yuku's native parse is about even with tsv's, and its wasm one ahead under Node and Bun", () => {
-		// the TLDR quotes the widest native gap as a bound on "about even"; the intro and
-		// tsv's readme say the same by hand, so all three change when this fails
-		const gap = cross_runtime_max_gap(
-			benchmarks_cross_runtime_json,
-			'parse/typescript',
-			'tsv',
-			'yuku'
-		);
-		assert.isDefined(gap);
-		assert.isBelow(gap, 0.1, 'one of the two now leads: name it');
+	test("natively Oxc's raw transfer and yuku are close to tsv, and yuku's wasm leads under Node and Bun", () => {
+		// the TLDR calls both native rows close without a ratio, and the intro and tsv's
+		// readme say the same by hand, so all three change when this fails
+		for (const name of ['oxc-parser-raw', 'yuku']) {
+			const gap = cross_runtime_max_gap(
+				benchmarks_cross_runtime_json,
+				'parse/typescript',
+				'tsv',
+				name
+			);
+			assert.isDefined(gap, name);
+			assert.isBelow(gap, 0.15, `${name} is no longer close: name the leader`);
+		}
 		const wasm = (name: string) =>
 			benchmarks_cross_runtime_json.rows.find(
 				(r) => r.group === 'parse/typescript' && r.name === name

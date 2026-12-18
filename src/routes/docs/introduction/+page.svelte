@@ -69,10 +69,10 @@
 		<p>
 			See the <TomeLink slug="benchmarks" /> for measurements. Compared to Oxfmt and Biome, tsv
 			formats faster with smaller artifacts and less memory, but lacks their features,
-			extensibility, and broad language support. Parsing into JS, tsv's native addon is ahead of
-			Oxc's raw transfer and about even with Yuku, whose WASM build is ahead of tsv's under Node and
-			Bun. One reason for tsv to exist is to help find the performance left on the table in the
-			Web's implementations.
+			extensibility, and broad language support. Parsing into JS, tsv's native addon is close to
+			Oxc's raw transfer and Yuku, whose WASM build is ahead of tsv's under Node and Bun. One reason
+			for tsv to exist is to help find the performance left on the table in the Web's
+			implementations.
 		</p>
 		<p>
 			tsv's formatters are near production-ready, with a long tail of rare bugs, and APIs may still
@@ -207,8 +207,13 @@
 				<Code lang="ts" content={'{ok: true, code}'} inline /> from the formatters and
 				<Code lang="ts" content={'{ok: true, ast}'} inline /> from the parsers, whose ASTs are plain
 				objects in acorn's and Svelte's shapes, with bundled TS types. Their output is checked
-				against acorn-typescript's and Svelte's at corpus scale, but hasn't yet been fed through
-				Svelte's compiler end to end.
+				against acorn-typescript's and Svelte's at corpus scale, and Svelte's own compiler, run with
+				tsv as its parser, compiles a real-code corpus to
+				<a
+					href="https://github.com/fuzdev/tsv/blob/main/docs/compile_tooling.md#parse-swap-check-compilevia-tsv"
+				>
+					the same code
+				</a> as with Svelte's parser.
 			</p>
 			<p>
 				The parsers also take an acorn-style options object:

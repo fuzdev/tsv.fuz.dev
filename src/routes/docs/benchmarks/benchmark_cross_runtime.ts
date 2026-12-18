@@ -284,7 +284,7 @@ export const derive_cross_runtime_groups = (
 /**
  * How far apart two rows of one group sit at most across the report's runtimes, in
  * either direction: the slower's mean time over the faster's, minus one. For prose
- * that calls two tools about even rather than naming a leader.
+ * that calls two tools close rather than naming a leader.
  *
  * @returns the widest gap as a fraction, or `undefined` when any runtime lacks either
  * row's time, since a bound over fewer runtimes than the copy names would understate it

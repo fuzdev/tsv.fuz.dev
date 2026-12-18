@@ -34,11 +34,10 @@ export const IN_PROCESS_PAIRS = {
 	// "at ~Nx the default's time" — what `{locations: true}` costs over the span-only wire
 	parse_ts_loc_cost: ['parse/typescript', 'tsv+locations', 'tsv'],
 	// tsv's default wire against the other span-only trees handed to JS without JSON:
-	// oxc-parser's raw transfer and yuku, both a binary buffer and a decoder. yuku's
-	// native row is level with tsv's, so the copy quotes that one as a gap
-	// (`cross_runtime_max_gap`) rather than a lead; its wasm row is ahead of tsv's, so
-	// that sentence reads the other way
-	parse_ts_vs_oxc_raw: ['parse/typescript', 'oxc-parser-raw', 'tsv'],
+	// oxc-parser's raw transfer and yuku, both a binary buffer and a decoder. Their
+	// native rows sit close to tsv's, so the copy calls them close and quotes no ratio,
+	// and the prose test bounds the gap (`cross_runtime_max_gap`) instead of a pair
+	// here. yuku's wasm row is ahead of tsv's, so that sentence reads the other way
 	parse_ts_yuku_wasm_vs_tsv_wasm: ['parse/typescript', 'tsv-wasm', 'yuku-wasm'],
 	parse_svelte_vs_compiler: ['parse/svelte', 'svelte/compiler', 'tsv+locations'],
 	parse_svelte_default_vs_compiler: ['parse/svelte', 'svelte/compiler', 'tsv'],
@@ -68,7 +67,7 @@ export const UNRENDERED_PAIRS: ReadonlySet<InProcessPairKey> = new Set([
  */
 export const INSTABILITY_NOTED: ReadonlySet<InProcessPairKey> = new Set([
 	'parse_ts_vs_acorn',
-	'parse_ts_vs_oxc_raw',
 	'parse_svelte_vs_compiler',
+	'parse_svelte_default_vs_compiler',
 	'parse_svelte_vs_rsvelte'
 ]);
