@@ -14,9 +14,9 @@ import { to_baseline_key } from './benchmark_baseline.ts';
  */
 export class BaselinePointer {
 	/** The key of the row under the pointer, if any. */
-	hovered: string | undefined = $state(undefined);
+	hovered: string | undefined = $state();
 	/** The key of the last row clicked, if any. */
-	pinned: string | undefined = $state(undefined);
+	pinned: string | undefined = $state();
 
 	/**
 	 * The anchor: the hovered row, else the pinned one, else `fallback` (the

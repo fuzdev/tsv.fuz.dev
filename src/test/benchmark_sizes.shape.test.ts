@@ -107,7 +107,7 @@ describe('benchmarks.json binary sizes', () => {
 		assert.strictEqual(combined.gzip_bytes, oxc_parser.gzip_bytes! + oxfmt.gzip_bytes!);
 		assert.isDefined(oxc_parser.js_bytes, 'oxc-parser (napi) has its JS loader measured');
 		assert.isDefined(oxfmt.js_bytes, 'oxfmt (napi) has its JS loader measured');
-		assert.strictEqual(combined.js_bytes, oxc_parser.js_bytes! + oxfmt.js_bytes!);
+		assert.strictEqual(combined.js_bytes, oxc_parser.js_bytes + oxfmt.js_bytes);
 		assert.strictEqual(combined.js_gzip_bytes, oxc_parser.js_gzip_bytes! + oxfmt.js_gzip_bytes!);
 		assert.strictEqual(
 			size_total_bytes(combined),
