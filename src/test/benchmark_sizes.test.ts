@@ -113,8 +113,8 @@ describe('derive_size_targets', () => {
 
 	test('the oxc sum lands in the native full toolchain and carries gzip only when both halves do', () => {
 		const full = (sizes: Array<BinarySize>) =>
-			derive_size_targets(sizes).native
-				.find((g) => g.capability === 'full')
+			derive_size_targets(sizes)
+				.native.find((g) => g.capability === 'full')
 				?.entries.find((e) => e.label === OXC_FULL_LABEL);
 		const both = full([
 			{ ...size('oxc-parser (napi)', 5), gzip_bytes: 2 },
