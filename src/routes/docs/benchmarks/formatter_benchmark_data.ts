@@ -176,7 +176,8 @@ export const FormatterBenchmarks = s.object({
 	}),
 	/**
 	 * Formatter name to version string, e.g. `prettier` to `3.9.1`, plus `node` —
-	 * not a formatter, but what every row except the bare `tsv` binary launches first.
+	 * not a formatter, but what every row launches first except the bare `tsv` binary,
+	 * `bun-fmt`, and the `-bun` rows, which run under Bun.
 	 */
 	versions: s.record(NonEmptyString),
 	/**
@@ -215,9 +216,7 @@ const scenario_has_tsv = (scenario: FormatterScenario): boolean =>
  * Validate the harness's `results.json` and keep the scenarios tsv runs in.
  *
  * Throws rather than returning a partial result: a renamed key or a scenario with
- * nothing under it would otherwise strip numbers from the site silently. The
- * caller decides what a MISSING report means (the sibling checkout is optional);
- * everything past that point is a broken contract.
+ * nothing under it would otherwise strip numbers from the site silently.
  *
  * @param results - the parsed `results.json`
  * @returns the validated benchmarks, tsv's scenarios only

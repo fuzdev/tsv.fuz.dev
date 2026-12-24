@@ -1,4 +1,4 @@
 /* global stylesheet imported by `src/routes/+layout.svelte` */
 
-/* Nothing global yet — the benchmarks page's shared classes live beside it in
-   `docs/benchmarks/benchmarks.css`, so they ship with that route. */
+/* Nothing global yet — the classes the benchmarks and conformance pages share live in
+   `docs/benchmarks/benchmarks.css`, so they ship with those routes. */
